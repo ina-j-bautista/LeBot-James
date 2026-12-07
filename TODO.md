@@ -47,13 +47,18 @@ The load resumes where it stopped. DuckDB allows one writer, so don't run anythi
 - Known: Q2 and Q5 are somewhat overconfident at the extremes (reliability tables in the report). Fix in Phase 6 calibration.
 - Not modeled: injuries, lineups, market lines. Check the injury report by hand: a star ruled out moves Q1/Q8/Q10 a lot.
 
-### Morning run (Manila 2026-12-08; first tip 08:00 Manila = 7:00 pm ET Dec 7)
+### Morning run (Manila 2026-12-08; tips 8:00 / 8:30 / 9:00 Manila = 7:00 / 7:30 / 8:00 pm ET)
 
 ```
-.venv/Scripts/python.exe -m forecaster ingest --season 2026-27     # loads the Dec 6 games
-.venv/Scripts/python.exe -m forecaster predict --date 2026-12-07   # US date of the slate
+.venv\Scripts\python.exe -m forecaster ingest --season 2026-27              # ~1 min, loads the Dec 6 games
+.venv\Scripts\python.exe -m forecaster predict --date 2026-12-07 --hedge    # ~30 s
 ```
-`predict` rebuilds labels and features, reruns the backtest, fetches the scoreboard and writes reports/predictions_2026-12-07.md/.csv. Without `--date` it uses today's US Eastern date.
+`predict` rebuilds labels and features, reruns the backtest, fetches the scoreboard and the latest official injury report, and writes reports/predictions_2026-12-07.md/.csv with:
+- the **bot entry**: calibrated, submit as-is
+- the **hand entry**: `--hedge` keeps 50% of the bot's distance from the base rate; in the backtest that's 9.5 vs 11.4 pts/game summed
+- **injury flags**: new absences / possible returns the model can't see, with the questions they affect (marked * per game)
+
+Claude Code can't submit. Bring the .md into the claude.ai chat that has the Forecasters Challenge plugin.
 
 ## Next (agreed plan)
 

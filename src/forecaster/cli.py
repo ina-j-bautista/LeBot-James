@@ -33,6 +33,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     pr = sub.add_parser("predict", help="interim-model predictions for a date's games -> reports/predictions_<date>.*")
     pr.add_argument("--date", help="US game date YYYY-MM-DD (default: today, US Eastern)")
+    pr.add_argument("--hedge", type=float, nargs="?", const=0.5, metavar="KEEP",
+                    help="also write a hedged entry keeping KEEP of the bot's distance from the base rate "
+                         "(default 0.5 when given without a value)")
+    pr.add_argument("--no-injuries", action="store_true", help="skip the official injury report")
 
     sub.add_parser("backtest-interim", help="walk-forward check of the interim model -> reports/interim_backtest.md")
 
@@ -95,13 +99,22 @@ def main(argv: list[str] | None = None) -> int:
         from forecaster.predict import default_date, run
 
         game_date = args.date or default_date()
-        out = run(con, game_date)
+        out = run(con, game_date, hedge_keep=args.hedge, injuries=not args.no_injuries)
         if out is None:
             print(f"no regular-season games on {game_date}")
             return 0
-        md, pred = out
-        wide = pred.pivot(index="game", columns="question", values="probability")
-        print(wide[[f"Q{i}" for i in range(1, 11)]].to_string())
+        md, pred, flags = out
+        qcols = [f"Q{i}" for i in range(1, 11)]
+        print("BOT ENTRY")
+        print(pred.pivot(index="game", columns="question", values="probability")[qcols].to_string())
+        if args.hedge is not None:
+            print(f"\nHAND ENTRY (hedged, keep={args.hedge})")
+            print(pred.pivot(index="game", columns="question", values="hedged")[qcols].to_string())
+        if flags is None:
+            print("\nINJURY REPORT UNAVAILABLE: check it by hand")
+        elif len(flags):
+            print("\nINJURY FLAGS (model does not adjust for these)")
+            print(flags.drop(columns=["reason", "last_played"]).to_string(index=False))
         print(f"\nwrote {md} (+ .csv)")
         return 0
     if args.command == "backtest-interim":

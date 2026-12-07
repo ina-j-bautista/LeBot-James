@@ -1,6 +1,6 @@
 # Interim model: walk-forward backtest
 
-Generated 2026-12-07 23:08. Walk-forward from 2025-12-01, refit weekly on games strictly before each week. Games where either team has played fewer than 5 games are excluded (the model falls back to the base rate there anyway). Team stats are shrunk toward the league average with k=20 pseudo-games.
+Generated 2026-12-07 23:18. Walk-forward from 2025-12-01, refit weekly on games strictly before each week. Games where either team has played fewer than 5 games are excluded (the model falls back to the base rate there anyway). Team stats are shrunk toward the league average with k=20 pseudo-games.
 
 **pts/game** = 100 x (base-rate Brier - model Brier): the RBP-style points the model would gain over a forecaster who always submits the historical base rate. **t** = paired t-stat of that gain (|t| >= 2 is roughly significant). **use** = the model is used only where it beats the base rate over the full window and in the current season; otherwise the prediction is the base rate.
 
