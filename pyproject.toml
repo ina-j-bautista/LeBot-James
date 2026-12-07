@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forecaster"
+version = "0.1.0"
+description = "Calibrated probabilities for The Forecasters Challenge NBA questions"
+requires-python = ">=3.11"
+dependencies = [
+    "nba_api",
+    "nbainjuries",
+    "pandas",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "duckdb",
+    "python-dotenv",
+    "requests",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+ui = ["streamlit"]
+
+[project.scripts]
+forecaster = "forecaster.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

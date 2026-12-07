@@ -1,0 +1,91 @@
+"""Command-line entry point: `python -m forecaster <command>`."""
+
+from __future__ import annotations
+
+import argparse
+import logging
+
+from forecaster import __version__
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="forecaster",
+        description="NBA Forecaster: calibrated Q1-Q10 probabilities for The Forecasters Challenge.",
+    )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    sub = parser.add_subparsers(dest="command", metavar="<command>")
+
+    from forecaster.ingest.games import TABLE_GROUPS
+
+    ing = sub.add_parser("ingest", help="load historical regular-season games into DuckDB")
+    ing.add_argument("--season", nargs="+", required=True, help="e.g. 2026-27 (several allowed, loaded in order)")
+    ing.add_argument("--tables", nargs="+", choices=TABLE_GROUPS, default=list(TABLE_GROUPS),
+                     help="table groups to load (default: all)")
+    ing.add_argument("--limit", type=int, help="only the first N games of each season")
+
+    val = sub.add_parser("validate", help="run consistency checks and show row counts")
+    val.add_argument("--season", help="restrict checks to one season")
+
+    sub.add_parser("labels", help="build the labels table (Q1-Q10 outcomes) for all loaded games")
+
+    br = sub.add_parser("base-rates", help="write reports/base_rates.md (builds labels first)")
+    br.add_argument("--team-season", help="season for the team rankings (default: current)")
+    return parser
+
+
+def _report(con, season: str | None) -> int:
+    from forecaster.ingest.validate import KNOWN_ISSUES, completeness, row_counts, run_checks
+
+    print("\nRow counts:")
+    for t, n in row_counts(con).items():
+        print(f"  {t:<15} {n:>10,}")
+    print("\nCompleteness by season:")
+    print(completeness(con).to_string(index=False))
+    print("\nValidation:")
+    failures = 0
+    for name, rows in run_checks(con, season).items():
+        status = "ok" if not rows else f"FAIL ({len(rows)})"
+        print(f"  {name:<26} {status}")
+        for r in rows[:5]:
+            print(f"      {r}")
+        failures += len(rows)
+    print("\nKnown NBA data issues (excluded from checks):")
+    for gid, why in KNOWN_ISSUES.items():
+        print(f"  {gid}: {why}")
+    return 1 if failures else 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
+    from forecaster.ingest.db import connect
+
+    con = connect()
+    if args.command == "ingest":
+        from forecaster.ingest.games import ingest_season
+
+        for season in args.season:
+            res = ingest_season(con, season, args.tables, args.limit)
+            print(f"{season}: {res.scheduled} games, {res.loaded} loaded, {res.skipped} already loaded, "
+                  f"{len(res.failed)} failed")
+            for gid, err in res.failed.items():
+                print(f"  FAILED {gid}: {err}")
+        return _report(con, args.season[0] if len(args.season) == 1 else None)
+    if args.command == "validate":
+        return _report(con, args.season)
+    if args.command in ("labels", "base-rates"):
+        from forecaster.labels.build import build_labels
+
+        print(f"labels: {build_labels(con):,} games labeled")
+    if args.command == "base-rates":
+        from forecaster.evaluate.base_rates import write_report
+        from forecaster.ingest.games import current_season
+
+        print(f"wrote {write_report(con, args.team_season or current_season())}")
+    return 0
