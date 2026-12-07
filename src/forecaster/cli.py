@@ -29,6 +29,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("labels", help="build the labels table (Q1-Q10 outcomes) for all loaded games")
 
+    sub.add_parser("features", help="build the features table (pre-game team features) for all loaded games")
+
     br = sub.add_parser("base-rates", help="write reports/base_rates.md (builds labels first)")
     br.add_argument("--team-season", help="season for the team rankings (default: current)")
     return parser
@@ -79,6 +81,11 @@ def main(argv: list[str] | None = None) -> int:
         return _report(con, args.season[0] if len(args.season) == 1 else None)
     if args.command == "validate":
         return _report(con, args.season)
+    if args.command == "features":
+        from forecaster.features.build import build_features_table
+
+        print(f"features: {build_features_table(con):,} games, leakage check passed")
+        return 0
     if args.command in ("labels", "base-rates"):
         from forecaster.labels.build import build_labels
 

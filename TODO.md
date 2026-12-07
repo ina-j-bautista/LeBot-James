@@ -29,6 +29,16 @@ The load resumes where it stopped. DuckDB allows one writer, so don't run anythi
 - **Q4:** team TOV includes team turnovers.
 - **Q6:** a team ahead at the start of Q4 counts as having led in Q4. A tie is never a lead. OT is excluded.
 
+## Phase 3 status (2026-12-07, late)
+
+- **Team-level features done.** `python -m forecaster features` rebuilds the `features` table (1,839 games, 153 columns, about 2 s). Code: `features/team.py` (computation) and `features/build.py` (API).
+- Column naming: `h_`/`a_` + metric + `_std` (season to date) or `_l10` (last 10 games, same season). Metrics: off/def/net rtg, pace, pts/opp_pts, margin, win, tov, opp_tov, tov_pct, opp_tov_pct, pf, opp_pf, pf48, opp_pf48, fta_rate, opp_fta_rate, bench_pts, opp_bench_pts, q1_pts, opp_q1_pts, fg3m/fg3a (+opp), n_dd (+opp), has30/has25/has5_3 (+opp) = share of games where the team had a 30+/25+ scorer or a player with 5+ threes, ot. Also gp, last_date, rest_days, b2b.
+- Season-to-date windows reset each season, so a team's first game is NaN and its first ~5 games are noisy. The interim model should filter on gp>=5 or shrink toward league means.
+- For upcoming games, `features_for_matchups(con, df)` takes game_id, game_date, season, home_team_id and away_team_id. It goes through the same code path as played games (tested). Rest days come from the full `games` schedule. It warns if a team has played games without a loaded box score.
+- **Before predicting, run `ingest --season 2026-27`**: the 2026-12-06 games aren't loaded yet.
+- Quick signal check (one crude feature per question, gp>=5, AUC): Q1 .73, Q2 .63, Q3 .63, Q4 .66, Q5 .64, Q6 .55, Q7 .56, Q8 .60, Q9 .58, Q10 .59.
+- Still to do in Phase 3: player-level features (rolling minutes, per-minute PTS/REB/AST/FG3M/FG3A, DD rate).
+
 ## Next (agreed plan)
 
 1. **Phase 3 (next session): team-level features first.** Build these before player-level features, with the leakage test. Player features (rolling minutes, per-minute rates, DD rate) are a second pass.

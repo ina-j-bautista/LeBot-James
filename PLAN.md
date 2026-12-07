@@ -40,7 +40,7 @@ Read CLAUDE.md. In labels/, write one function per question (Q1–Q10) that comp
 
 Done when: all label tests pass and the base rates report exists. (Paste the report into chat with me for a sanity check.)
 
-[ ] Phase 3 — Features
+[~] Phase 3 — Features (team-level done 2026-12-07: `python -m forecaster features`, leakage test passes; player-level features still to do)
 
 Goal: pre-game features with no future leakage.
 
