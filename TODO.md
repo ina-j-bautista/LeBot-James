@@ -39,6 +39,22 @@ The load resumes where it stopped. DuckDB allows one writer, so don't run anythi
 - Quick signal check (one crude feature per question, gp>=5, AUC): Q1 .73, Q2 .63, Q3 .63, Q4 .66, Q5 .64, Q6 .55, Q7 .56, Q8 .60, Q9 .58, Q10 .59.
 - Still to do in Phase 3: player-level features (rolling minutes, per-minute PTS/REB/AST/FG3M/FG3A, DD rate).
 
+## Interim model (built 2026-12-07, late)
+
+- `models/interim.py`: one L2 logistic regression per question on matchup composites (e.g. home bench for + away bench allowed). Team stats are shrunk toward the league average with k=20 pseudo-games, chosen by a walk-forward sweep. Without shrinkage, early-season |net rating| gaps are exaggerated and Q2/Q10 come out too low.
+- `python -m forecaster backtest-interim` writes reports/interim_backtest.md/.csv. It runs walk-forward from 2025-12-01, refit weekly. In points per game vs the always-base-rate forecaster (full window / 2026-27): Q1 3.7/3.0, Q2 1.2/0.3, Q3 1.4/2.6, Q4 2.0/1.7, Q5 1.7/1.3, Q6 0.1/-0.1, Q7 0.4/0.7, Q8 0.6/0.3, Q9 0.6/0.3, Q10 0.9/-1.1.
+- Rule: a question uses the model only if it beats the base rate in BOTH windows. Today that means **Q6 and Q10 submit the base rate**.
+- Known: Q2 and Q5 are somewhat overconfident at the extremes (reliability tables in the report). Fix in Phase 6 calibration.
+- Not modeled: injuries, lineups, market lines. Check the injury report by hand: a star ruled out moves Q1/Q8/Q10 a lot.
+
+### Morning run (Manila 2026-12-08; first tip 08:00 Manila = 7:00 pm ET Dec 7)
+
+```
+.venv/Scripts/python.exe -m forecaster ingest --season 2026-27     # loads the Dec 6 games
+.venv/Scripts/python.exe -m forecaster predict --date 2026-12-07   # US date of the slate
+```
+`predict` rebuilds labels and features, reruns the backtest, fetches the scoreboard and writes reports/predictions_2026-12-07.md/.csv. Without `--date` it uses today's US Eastern date.
+
 ## Next (agreed plan)
 
 1. **Phase 3 (next session): team-level features first.** Build these before player-level features, with the leakage test. Player features (rolling minutes, per-minute rates, DD rate) are a second pass.

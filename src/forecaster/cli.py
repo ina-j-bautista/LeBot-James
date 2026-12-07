@@ -31,6 +31,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("features", help="build the features table (pre-game team features) for all loaded games")
 
+    pr = sub.add_parser("predict", help="interim-model predictions for a date's games -> reports/predictions_<date>.*")
+    pr.add_argument("--date", help="US game date YYYY-MM-DD (default: today, US Eastern)")
+
+    sub.add_parser("backtest-interim", help="walk-forward check of the interim model -> reports/interim_backtest.md")
+
     br = sub.add_parser("base-rates", help="write reports/base_rates.md (builds labels first)")
     br.add_argument("--team-season", help="season for the team rankings (default: current)")
     return parser
@@ -85,6 +90,27 @@ def main(argv: list[str] | None = None) -> int:
         from forecaster.features.build import build_features_table
 
         print(f"features: {build_features_table(con):,} games, leakage check passed")
+        return 0
+    if args.command == "predict":
+        from forecaster.predict import default_date, run
+
+        game_date = args.date or default_date()
+        out = run(con, game_date)
+        if out is None:
+            print(f"no regular-season games on {game_date}")
+            return 0
+        md, pred = out
+        wide = pred.pivot(index="game", columns="question", values="probability")
+        print(wide[[f"Q{i}" for i in range(1, 11)]].to_string())
+        print(f"\nwrote {md} (+ .csv)")
+        return 0
+    if args.command == "backtest-interim":
+        from forecaster.evaluate import interim_backtest
+
+        res = interim_backtest.run(con)
+        print(res["full"][["pts_per_game", "t"]].join(res["current"][["pts_per_game", "t"]], rsuffix="_cur")
+              .assign(use_model=res["use_model"]).round(2).to_string())
+        print(f"wrote {interim_backtest.write_report(res)}")
         return 0
     if args.command in ("labels", "base-rates"):
         from forecaster.labels.build import build_labels
