@@ -2,9 +2,11 @@
 
 Usage (on a THROWAWAY COPY of the DB: it force-loads games inside the 24 h box-score correction window):
     cp data/nba.duckdb <scratch>/replay.duckdb
-    .venv/Scripts/python.exe scripts/replay_day_v2.py <scratch>/replay.duckdb .
+    .venv/Scripts/python.exe scripts/replay_day_v2.py <scratch>/replay.duckdb . [results.csv]
 Edit DATE below. Old-model numbers come from reports/predictions_<DATE>.csv (must exist).
-Writes reports/replay_v2_<DATE>.md and <scratch>/replay_day.csv. Real-crowd scoring: not wired yet (needs the results CSV).
+With a settled-results CSV (Phase 8 format), every forecast is also scored against the REAL crowd:
+crowd_brier = my_brier + rbp / (100 x multiplier) per market (evaluate.crowd), pts = 100 x (crowd_brier - Brier).
+Writes reports/replay_v2_<DATE>.md and <scratch>/replay_day.csv.
 """
 import datetime as dt, logging, sys, warnings
 from pathlib import Path
@@ -49,14 +51,39 @@ for _, g in up.iterrows():
                     "old_bot": int(o.loc[r.question, "probability"]), "old_hedged": int(o.loc[r.question, "hedged"]),
                     "base_season": round(100 * r.base_rate)})
 t = pd.DataFrame(out)
+ENTRIES = ["new_bot", "new_hedged", "old_bot", "old_hedged"]
+crowd_note = "Real-crowd scoring: no results CSV given."
+if len(sys.argv) > 3:
+    from forecaster.evaluate.crowd import normalize
+    res = normalize(pd.read_csv(sys.argv[3]))
+    res = res[res["date"].astype(str) == DATE][["game", "question", "my_prob", "result", "crowd", "crowd_brier"]]
+    t = t.merge(res.rename(columns={"question": "Q"}), on=["game", "Q"], how="left")
+    if t["crowd_brier"].isna().any():
+        raise SystemExit(f"{t['crowd_brier'].isna().sum()} forecasts have no settled market in the CSV")
+    bad = t[t["result"] != t["y"]]
+    if len(bad):        # score the crowd columns on what the contest settled (that is what earns points)
+        print("contest result disagrees with our label (contest result used for crowd scoring):")
+        print(bad[["game", "Q", "y", "result"]].to_string(index=False))
+    t["submitted"] = (100 * t["my_prob"]).round().astype(int)
+    t["crowd_mean"] = (100 * t["crowd"]).round().astype(int)
+    ENTRIES.append("submitted")
+    for c in ENTRIES:
+        t[f"crowd_{c}"] = 100 * (t["crowd_brier"] - (t[c] / 100 - t["result"]) ** 2)
+    mism = "; ".join(f"{r.game} {r.Q}: our label {'Yes' if r.y else 'No'}, contest {'Yes' if r.result else 'No'}"
+                     for r in bad.itertuples()) or "none"
+    crowd_note = ("Real crowd: from the settled-results CSV, crowd_brier = my Brier + RBP / (100 x multiplier) per "
+                  "market (the crowd's AVERAGE Brier), scored on the CONTEST's result. submitted = what LeBot actually "
+                  "entered (crowd_submitted reproduces its real RBP). Contest result vs our label mismatches: "
+                  f"{mism}. Base-rate columns (pts_*) use our labels.")
 for c in ("new_bot", "new_hedged", "old_bot", "old_hedged"):
     t[f"pts_{c}"] = 100 * ((t["base_season"] / 100 - t["y"]) ** 2 - (t[c] / 100 - t["y"]) ** 2)
     t[f"pts50_{c}"] = 100 * ((0.5 - t["y"]) ** 2 - (t[c] / 100 - t["y"]) ** 2)
 t.to_csv(Path(sys.argv[1]).with_name("replay_day.csv"), index=False)
 pc = [c for c in t if c.startswith("pts_")]
-per_game = t.groupby("game", sort=False)[pc].sum()
-per_q = t.groupby("Q", sort=False)[pc].sum()
-print(per_game.round(1)); print(per_q.round(1)); print(t[pc].sum().round(1))
+cc = [c for c in t if c.startswith("crowd_") and c not in ("crowd_brier", "crowd_mean")]
+per_game = t.groupby("game", sort=False)[cc + pc].sum()
+per_q = t.groupby("Q", sort=False)[cc + pc].sum()
+print(per_game.round(1)); print(per_q.round(1)); print(t[cc + pc].sum().round(2))
 print(t[[c for c in t if c.startswith("pts50_")]].sum().round(1))
 lines = [f"# Blind replay of {DATE} with model v2 (4 games, 40 forecasts)", "",
          f"Generated {dt.datetime.now():%Y-%m-%d %H:%M}. Data strictly before {DATE} (hard guard); official injury "
@@ -64,14 +91,15 @@ lines = [f"# Blind replay of {DATE} with model v2 (4 games, 40 forecasts)", "",
          "**No market data**: no pre-game line was ever pulled for these games and the replay spends no Odds API "
          "credits, so Q1 falls back to the interim model, Q6 to the current-season base rate and Q7 uses the "
          "team-scoring total proxy. This UNDERSTATES the live model on Q1 (the market was its largest tested gain).", "",
-         "old = what the previous model (calibrated simulator) actually produced that morning. pts = 100 x "
-         "(crowd Brier - my Brier) against a crowd at the current-season base rate. Real-crowd scoring pending the "
-         "results CSV.", "",
-         "## Totals", "", md_table(t[pc].sum().to_frame("pts").T, fmt="{:.1f}", index=False), "",
+         "old = what the previous model (calibrated simulator) produced that morning. crowd_* = points vs the REAL "
+         "crowd; pts_* = points vs a crowd at the current-season base rate. Points = 100 x (crowd Brier - my Brier), "
+         "summed over the forecasts.", "", crowd_note, "",
+         "## Totals", "", md_table(t[cc + pc].sum().to_frame("total").T, fmt="{:.2f}", index=False), "",
          "## Per game", "", md_table(per_game, fmt="{:.1f}"), "", "## Per question", "", md_table(per_q, fmt="{:.1f}"), ""]
 for game, g in t.groupby("game", sort=False):
     lines += [f"## {game} (final {g['final'].iloc[0]}; injury report {g['report'].iloc[0]} ET)", "",
-              md_table(g[["Q", "y", "method", "new_bot", "new_hedged", "old_bot", "old_hedged", "base_season",
-                          "pts_new_bot", "pts_old_bot"]], fmt="{:.1f}", index=False), ""]
+              md_table(g[[c for c in ["Q", "y", "method", "new_bot", "new_hedged", "old_bot", "old_hedged", "submitted",
+                                      "crowd_mean", "base_season", "crowd_new_bot", "crowd_new_hedged", "crowd_submitted",
+                                      "pts_new_bot"] if c in g]], fmt="{:.1f}", index=False), ""]
 (ROOT / "reports" / f"replay_v2_{DATE}.md").write_text("\n".join(lines), encoding="utf-8")
 print("wrote", ROOT / "reports" / f"replay_v2_{DATE}.md")

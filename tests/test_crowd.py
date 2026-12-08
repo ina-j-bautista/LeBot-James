@@ -37,4 +37,23 @@ def test_import_and_report(tmp_path, monkeypatch):
     assert con.execute("SELECT COUNT(*) FROM results").fetchone()[0] == 4
     t = crowd.analyze(con.execute("SELECT * FROM results").fetchdf())
     q1 = t[(t["entry"] == "bot") & (t["Q"] == "Q1")].iloc[0]
-    assert q1["est pts/game"] == pytest.approx(100 * ((0.45 - 1) ** 2 - (0.58 - 1) ** 2))
+    # crowd's average Brier comes from RBP: est pts = RBP / multiplier (5.0), not the crowd-mean Brier
+    assert q1["est pts/game"] == pytest.approx(5.0)
+    assert q1["crowd-mean Brier"] == pytest.approx((0.45 - 1) ** 2)
+
+
+def test_contest_export_layout_question_number_and_crowd_brier():
+    raw = pd.DataFrame({"entry": ["LeBot James"] * 2, "us_date": ["2026-12-07"] * 2, "game": ["MIA @ IND"] * 2,
+                        "question_number": [1, 3], "question": ["Will Indiana Pacers win?",
+                                                                "Will Indiana Pacers' bench outscore Miami Heat's bench?"],
+                        "my_probability": [58, 71], "crowd_value": [52, 62], "result": [1, 0],
+                        "brier_score": [0.1764, 0.5041], "rbp": [6.15, -10.68], "match_multiplier": [1, 2]})
+    n = crowd.normalize(raw)
+    assert n["question"].tolist() == ["Q1", "Q3"] and str(n["date"].iloc[0]) == "2026-12-07"
+    assert n["crowd_brier"].tolist() == pytest.approx([0.1764 + 0.0615, 0.5041 - 0.0534])
+
+
+def test_crowd_brier_falls_back_to_crowd_mean_without_rbp():
+    raw = sample().drop(columns=["RBP"])
+    n = crowd.normalize(raw)
+    assert n["crowd_brier"].iloc[0] == pytest.approx((0.45 - 1) ** 2)
