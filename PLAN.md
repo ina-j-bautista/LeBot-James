@@ -60,7 +60,7 @@ Each simulated game produces Q1–Q10 outcomes; probabilities are the means. Exp
 
 Done when: the simulator runs in under ~10 seconds per game and outputs look sensible against base rates.
 
-[ ] Phase 5 — Market priors (optional, needs ODDS_API_KEY)
+[~] Phase 5 — Market priors (code + tests done 2026-12-08; needs ODDS_API_KEY in .env for the live check: `python -m forecaster market --date ...`)
 
 Goal: use sportsbook prices where they exist.
 
