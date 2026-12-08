@@ -64,7 +64,7 @@ def sim_probs(con, upcoming: pd.DataFrame, injuries, n_sims: int) -> pd.DataFram
     rows, cache = [], {}
     for _, g in upcoming.iterrows():
         p = simulate(con, int(g["home_team_id"]), int(g["away_team_id"]), g["game_date"], injuries=injuries,
-                     n=n_sims, seed=0, cache=cache)
+                     n=n_sims, seed=0, game_id=g["game_id"], cache=cache)   # real id: same-day games never leak
         rows.append({"game_id": g["game_id"], **{f"p_sim_{q}": p[q] for q in QS}})
     return pd.DataFrame(rows)
 
