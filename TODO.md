@@ -2,7 +2,7 @@
 
 Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
-## Status (2026-12-08, morning)
+## Status (2026-12-08, evening) — see "Next" at the bottom
 
 - **All four seasons loaded** (2023-24, 2024-25, 2025-26, 2026-27 to date): 4,015 games, all 9 validation checks pass. Labels, features and reports/base_rates.md rebuilt.
 - To pick up new 2026-27 games: `ingest --season 2026-27` (loads only what's new). DuckDB allows one writer: don't run anything else against data/nba.duckdb while it loads.
@@ -80,16 +80,13 @@ Open items: Phase 5 live check (needs ODDS_API_KEY; see docs/odds_api_brief.md),
 
 Claude Code can't submit. Bring the .md into the claude.ai chat that has the Forecasters Challenge plugin.
 
-## Next (agreed plan)
+## Next (as of 2026-12-08, evening)
 
-1. **Phase 3 (next session): team-level features first.** Build these before player-level features, with the leakage test. Player features (rolling minutes, per-minute rates, DD rate) are a second pass.
-2. **Interim model (the session after):** one simple model per question on the Phase 3 team features. Walk-forward check on 2025-26/2026-27 against the base rates. Fetch the day's schedule and output 1–99 probabilities. Details below.
-3. **Later:** load 2024-25/2023-24, then Phase 4 (simulator), then the full Phase 6 calibration.
+Phases 1–4, 6, 7, 9, 10 are done. Phases 5 and 8 have code but are blocked on inputs:
+
+1. **Phase 5 live check:** user adds `ODDS_API_KEY` to .env and confirms market keys via docs/odds_api_brief.md. Then run `market --date <date>` on a live slate and decide whether market priors enter the stack (re-run Phase 6 choice with them).
+2. **Phase 8:** get settled results (CSV export, or try the Forecasters Challenge connector's `list_results` — ask the user first), run `import-results`, compare our Brier with the real crowd's per question.
+3. **Phase 11 shadow week:** daily `predict`, then compare against settled results; no new code expected.
+4. **Maintenance:** re-run `backtest` every week or two; watch Q10 (base-rate fallback, borderline) and Q6 (no method wins both seasons).
 
 - **Optional for Phase 2:** add a second hand-checked real game to tests/test_labels.py, ideally an OT game with an away win.
-- **The user wants predictions for upcoming games on the morning of 2026-12-08.** Plan: a quick interim model, as described below, before the full Phases 3/4/7.
-  - Start from the base rates.
-  - Adjust them using the teams' 2026-27 stats before the game: bench points, TOV, PF, Q1 points for and against, and net rating for Q1/Q6/Q10.
-  - Run a walk-forward check over 2026-27 to see which questions beat the plain base rate.
-  - Output integers 1–99 for the day's games.
-  - Submit only on the questions where the check shows an edge.
