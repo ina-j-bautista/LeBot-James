@@ -12,7 +12,7 @@ Read CLAUDE.md. Set up the project: create the folder layout from CLAUDE.md, a .
 
 Done when: pytest passes and python -m forecaster --help works.
 
-[x] Phase 1 — Historical data ingestion (2026-27 + 2025-26 complete and validated 2026-12-07; 2024-25 partial (286 games), 2023-24 not loaded — resume with `python -m forecaster ingest --season 2024-25 2023-24`)
+[x] Phase 1 — Historical data ingestion (all four seasons 2023-24 to 2026-27 loaded and validated 2026-12-08: 4,015 games)
 
 Goal: the current season first (2026-27 to date, it matters most for rosters and form), then 2025-26, 2024-25, 2023-24 for structural base rates. Regular season only.
 
@@ -32,7 +32,7 @@ nba_api has no betting lines. Without the historical spread and total we can't l
 
 Read CLAUDE.md. Load data/external/<file> into a closing_lines table (game_id, closing spread, total, home moneyline), matching games by date + teams. Report the match rate and list unmatched games.
 
-[x] Phase 2 — Labels and base rates (done 2026-12-07 on 2026-27 + 2025-26 + partial 2024-25; re-run `python -m forecaster base-rates` after loading more seasons)
+[x] Phase 2 — Labels and base rates (rebuilt 2026-12-08 on all four seasons)
 
 Goal: know the historical "yes" rate for every question before modeling anything.
 

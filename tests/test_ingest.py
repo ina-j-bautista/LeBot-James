@@ -153,3 +153,33 @@ def test_empty_summary_fallback_matches_real_summary(raw):
     from_pbp = parse.period_scores_from_pbp(pbp_rows, b["homeTeamId"], b["awayTeamId"])
     key = lambda r: (r["team_id"], r["period"])
     assert sorted(from_pbp, key=key) == sorted(parse.parse_period_scores(raw["summary"]), key=key)
+
+
+def test_stale_score_after_buzzer_beater_is_ignored():
+    """0022301202: a replay event logged after the winning three still carries the old score."""
+    acts = [
+        {"actionId": 1, "actionNumber": 1, "period": 4, "clock": "PT00M04.30S", "actionType": "Turnover",
+         "scoreHome": "119", "scoreAway": "112"},
+        {"actionId": 2, "actionNumber": 2, "period": 4, "clock": "PT00M00.00S", "actionType": "period",
+         "scoreHome": "119", "scoreAway": "112"},
+        {"actionId": 3, "actionNumber": 3, "period": 4, "clock": "PT00M00.30S", "actionType": "Made Shot",
+         "scoreHome": "122", "scoreAway": "112"},
+        {"actionId": 4, "actionNumber": 4, "period": 4, "clock": "PT00M00.00S", "actionType": "Instant Replay",
+         "scoreHome": "119", "scoreAway": "112"},
+    ]
+    rows = parse.parse_pbp({"game": {"gameId": "X", "actions": acts}})
+    assert (rows[-1]["score_home"], rows[-1]["score_away"]) == (122, 112)
+    assert parse.quarter_states(rows)[-1]["home_end"] == 122
+
+
+def test_overturned_basket_is_corrected_by_next_score():
+    acts = [
+        {"actionId": 1, "actionNumber": 1, "period": 1, "clock": "PT05M00.00S", "actionType": "Made Shot",
+         "scoreHome": "12", "scoreAway": "10"},
+        {"actionId": 2, "actionNumber": 2, "period": 1, "clock": "PT04M40.00S", "actionType": "Made Shot",
+         "scoreHome": "12", "scoreAway": "12"},   # later: replay overturns home's last basket
+        {"actionId": 3, "actionNumber": 3, "period": 1, "clock": "PT04M30.00S", "actionType": "Free Throw",
+         "scoreHome": "11", "scoreAway": "12"},
+    ]
+    rows = parse.parse_pbp({"game": {"gameId": "X", "actions": acts}})
+    assert (rows[-1]["score_home"], rows[-1]["score_away"]) == (11, 12)

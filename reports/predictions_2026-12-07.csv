@@ -1,0 +1,41 @@
+game_id,game,tip_utc,status,neutral,question,question_text,probability,model_prob,base_rate,source,injury_risk,hedged
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q1,Will the home team win?,43,0.4291,0.5509,model,True,49
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,73,0.7314,0.5027,model,True,62
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,68,0.6764,0.5087,model,True,59
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,46,0.4643,0.4507,model,False,46
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,43,0.4267,0.4339,model,False,43
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,0.3366,0.3051,base rate,False,31
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,66,0.6631,0.5932,model,False,63
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,50,0.501,0.5634,model,True,53
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,64,0.6404,0.6143,model,False,63
+0022601212,MIA @ IND,2026-12-08T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,54,0.4959,0.5412,base rate,True,54
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q1,Will the home team win?,73,0.7273,0.5509,model,True,64
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,39,0.3905,0.5027,model,False,45
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,53,0.5329,0.5087,model,False,52
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,17,0.168,0.4507,model,False,31
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,52,0.5203,0.4339,model,False,48
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,0.3145,0.3051,base rate,False,31
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,40,0.4032,0.5932,model,False,50
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q8,Will any player score 30+?,50,0.4953,0.5634,model,False,53
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,61,0.6104,0.6143,model,False,61
+0022601213,CHA @ TOR,2026-12-08T00:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,54,0.5013,0.5412,base rate,False,54
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q1,Will the home team win?,71,0.7083,0.5509,model,True,63
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,35,0.3495,0.5027,model,True,43
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,76,0.7581,0.5087,model,False,63
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,38,0.382,0.4507,model,False,42
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,37,0.3661,0.4339,model,False,40
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,0.3506,0.3051,base rate,False,31
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,58,0.5795,0.5932,model,False,59
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q8,Will any player score 30+?,47,0.4664,0.5634,model,False,51
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,60,0.6011,0.6143,model,False,61
+0022601214,BKN @ CHI,2026-12-08T01:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,54,0.4726,0.5412,base rate,False,54
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q1,Will the home team win?,54,0.5433,0.5509,model,True,55
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,35,0.3484,0.5027,model,False,43
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,51,0.5092,0.5087,model,False,51
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,41,0.4082,0.4507,model,False,43
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,41,0.4148,0.4339,model,False,42
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,0.3334,0.3051,base rate,False,31
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,53,0.5272,0.5932,model,False,56
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q8,Will any player score 30+?,43,0.4327,0.5634,model,True,50
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,61,0.6118,0.6143,model,True,61
+0022601215,GSW @ NOP,2026-12-08T01:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,54,0.4309,0.5412,base rate,True,54

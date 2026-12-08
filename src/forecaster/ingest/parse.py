@@ -231,14 +231,24 @@ def _int_or_none(v: Any) -> int | None:
     return int(v) if v not in (None, "") else None
 
 
+SCORING_ACTIONS = {"Made Shot", "Free Throw"}
+
+
 def parse_pbp(pbp: dict) -> list[dict]:
-    """Actions with the running score forward-filled (blank on non-scoring events)."""
+    """Actions with the running score forward-filled (blank on non-scoring events).
+
+    A non-scoring event that reports a LOWER score than the running one is stale and ignored:
+    e.g. 0022301202 logs a buzzer-beater three after "End of 4th Period", then an instant-replay
+    event still carrying the old score. Made shots and free throws are always taken, so a
+    genuinely overturned basket still corrects the score.
+    """
     g = pbp["game"]
     home = away = 0
     rows = []
     for a in sorted(g["actions"], key=lambda a: a["actionId"]):
         h, w = _int_or_none(a.get("scoreHome")), _int_or_none(a.get("scoreAway"))
-        if h is not None and w is not None:
+        scoring = a.get("actionType") in SCORING_ACTIONS
+        if h is not None and w is not None and (scoring or (h >= home and w >= away)):
             home, away = h, w
         rows.append({
             "game_id": g["gameId"],

@@ -2,22 +2,15 @@
 
 Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
-## Status (2026-12-07, ~23:00)
+## Status (2026-12-08, morning)
 
-- **Phase 1 done** for 2026-27 (all games through 2 days ago) and 2025-26 (1,225 games). All 9 validation checks pass.
-- **Phase 2 done.** The `labels` table has 1,839 games, `reports/base_rates.md` has been generated, and 33 tests pass.
-- The download was **stopped on purpose** so we can build predictions first. 2024-25 is partial (286 games, early season only); 2023-24 isn't loaded.
-
-## Deferred: load the older seasons (when there's time, ~1.5–2 h)
-
-```
-.venv/Scripts/python.exe -m forecaster ingest --season 2024-25 2023-24
-.venv/Scripts/python.exe -m forecaster validate
-.venv/Scripts/python.exe -m forecaster base-rates
-```
-The load resumes where it stopped. DuckDB allows one writer, so don't run anything else against data/nba.duckdb while it loads. To pick up new 2026-27 games, run `ingest --season 2026-27`; it only loads what's new.
+- **All four seasons loaded** (2023-24, 2024-25, 2025-26, 2026-27 to date): 4,015 games, all 9 validation checks pass. Labels, features and reports/base_rates.md rebuilt.
+- To pick up new 2026-27 games: `ingest --season 2026-27` (loads only what's new). DuckDB allows one writer: don't run anything else against data/nba.duckdb while it loads.
+- **Regime shift to know about:** Q2 (2+ double-doubles) is ~59% in 2023-25 but ~48% in 2025-27, and Q8 (30+ scorer) fell from 63% to 53%. League totals per game are flat; starters play ~1 min less and teams use more players. Anything fitted on old seasons must not carry their base rates into the present.
 
 ## Data quirks found in Phase 1 (handled in code)
+
+- **Stale pbp scores:** some non-scoring events (instant replay, end of period) carry an older, lower score, e.g. 0022301202's replay event after Hield's buzzer-beater. `parse_pbp` ignores a lower score on a non-scoring event; made shots and free throws always update it. 17 games were re-parsed; no Q6 label changed.
 
 - **Empty summaries:** for some games (0022500259/260/261) the NBA summary endpoint returns an all-null shell, in both V3 and V2. Fallback: quarter scores come from the pbp, and team TOV comes from the LeagueGameLog (`games.home_tov/away_tov`). `game_meta` (refs, inactives, attendance) is skipped for those games.
 - **Team turnovers:** these appear only in the summary (`turnoversTotal`) and the LeagueGameLog. They are NOT in the pbp or the box-score team line, which both hold the player total only. The `team_tov_eq_gamelog` check confirms that the two sources agree.
