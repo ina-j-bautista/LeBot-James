@@ -2,6 +2,15 @@
 
 Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
+## HANDOFF (2026-12-08, ~13:45 Manila) — read first
+
+- **Live now** (no shadow week). Tonight = US 2026-12-08: BOS @ ATL (8:00 AM Manila), SAS @ MEM (10:30 AM Manila). Table already given to the user from `predict --date 2026-12-08 --hedge` (13:30 run). Next step: `predict --date 2026-12-08 --late` ~1 h before each tip (free; MEM has Jerome/Coward/Grant Questionable). Don't re-run the main predict just for that (it re-pulls paid odds older than 6 h: ~5 credits).
+- **Odds API:** 9 of 500 credits used this month. Replays must never spend credits (pass no market data).
+- **Replay of US 2026-12-07** (4 games, no market, Q1 -> interim): new LeBot +10.9, hedged +18.6, old LeBot +8.8, old hedged +16.3 (vs current-season base crowd). reports/replay_v2_2026-12-07.md, script scripts/replay_day_v2.py.
+- **Waiting on the user:** the settled-results CSV path (Phase 8 import + real-crowd scoring of the replay). Not found in the repo or in Downloads. The Forecasters Challenge connector's `list_results` is an alternative: ask before using it.
+- **Daily ingest note:** `ingest` skips the last day on purpose (box-score corrections), so yesterday's games load the day after.
+- **Next work:** Phase 8 import; Q3 injury-adjusted bench; Q4/Q5 referee foul rates (need a source for the ~9 am ET crew assignments) + rest/b2b; props log table + calibrator after ~3 weeks; budget (~462/month vs the 450 guard).
+
 ## Model v2 (2026-12-08, late) — market-informed, now the `predict` default
 
 - `closing-lines` loads Mendeley into `closing_lines` (3,435/3,447 matched; moneyline only, ends 2026-03-13). Live pulls go to `market_lines` (training data for later).
