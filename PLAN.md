@@ -76,7 +76,7 @@ Read CLAUDE.md. /plan first. Build a walk-forward backtest over 2025-26: for eac
 
 Done when: every question beats or matches its base-rate baseline, and reliability curves are near the diagonal.
 
-[ ] Phase 7 — Daily run command
+[x] Phase 7 — Daily run command (done 2026-12-08: `predict --date D --hedge` uses the calibrated simulator by default; `--model interim` for the old path)
 
 Goal: one command on game day.
 
@@ -84,7 +84,7 @@ Read CLAUDE.md. Add python -m forecaster predict --date YYYY-MM-DD that: fetches
 
 Done when: one command produces a clean prediction table I can bring into chat to submit.
 
-[ ] Phase 8 — Crowd tracking and learning
+[~] Phase 8 — Crowd tracking and learning (code done 2026-12-08: `import-results file.csv`; needs settled results)
 
 Goal: learn where the crowd is wrong.
 
@@ -92,7 +92,7 @@ Read CLAUDE.md. Add a results table and python -m forecaster import-results path
 
 Done when: after a few weeks of results, the report shows which questions earn the most RBP.
 
-[ ] Phase 9 — Blind replay ("time machine") test
+[x] Phase 9 — Blind replay ("time machine") test (done 2026-12-08: `replay --game-id/--date`, `replay --summary START END`)
 
 Goal: pretend it's the morning of a past game, predict it blind, then compare with what actually happened.
 
