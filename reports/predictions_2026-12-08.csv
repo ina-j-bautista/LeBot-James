@@ -1,0 +1,21 @@
+game_id,game,tip_utc,status,neutral,question,question_text,probability,method,sim_raw,interim,base_rate,hedged
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q1,Will the home team win?,48,stack,0.4984,0.4898,0.5447,51
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,54,stack,0.731,0.4619,0.5497,55
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,35,stack,0.1845,0.4785,0.5073,43
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,37,interim,0.4182,0.3728,0.4506,41
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,49,interim,0.5262,0.4874,0.4426,46
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,base,0.3187,0.3195,0.3004,30
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,50,stack,0.4762,0.518,0.5714,54
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,42,stack,0.5698,0.3964,0.5883,50
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,66,interim,0.719,0.6556,0.6065,63
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,56,base,0.5738,0.4083,0.5577,56
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q1,Will the home team win?,46,stack,0.4867,0.4821,0.5447,50
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,43,stack,0.5822,0.4475,0.5497,49
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,83,stack,0.8606,0.8123,0.5073,67
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,55,interim,0.5761,0.5477,0.4506,50
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,72,interim,0.6452,0.7214,0.4426,58
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,base,0.3245,0.3363,0.3004,30
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,52,stack,0.5293,0.5235,0.5714,55
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q8,Will any player score 30+?,44,stack,0.5294,0.4933,0.5883,51
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,60,interim,0.5478,0.5991,0.6065,60
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,56,base,0.4933,0.4815,0.5577,56
