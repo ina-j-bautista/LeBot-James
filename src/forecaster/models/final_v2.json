@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "tuned_at": "2026-12-08T12:35:42",
+    "tune_seasons": [
+      "2024-25",
+      "2025-26"
+    ],
+    "holdout": "2026-27",
+    "holdout_reported_at": "2026-12-08T12:35:58",
+    "tuning_choices": {
+      "q1": {
+        "primary": "market",
+        "fallback": "interim"
+      },
+      "q2": {
+        "primary": "stack",
+        "fallback": "stack"
+      },
+      "q3": {
+        "primary": "stack",
+        "fallback": "stack"
+      },
+      "q4": {
+        "primary": "interim",
+        "fallback": "interim"
+      },
+      "q5": {
+        "primary": "interim",
+        "fallback": "interim"
+      },
+      "q6": {
+        "primary": "mkt",
+        "fallback": "interim"
+      },
+      "q7": {
+        "primary": "interim_total",
+        "fallback": "interim_total"
+      },
+      "q8": {
+        "primary": "stack",
+        "fallback": "stack"
+      },
+      "q9": {
+        "primary": "interim",
+        "fallback": "interim"
+      },
+      "q10": {
+        "primary": "interim",
+        "fallback": "interim"
+      }
+    },
+    "slope_layer": false,
+    "overrides": {
+      "q10": {
+        "primary": "base_season",
+        "fallback": "base_season"
+      },
+      "q6": {
+        "fallback": "base_season"
+      }
+    }
+  },
+  "questions": {
+    "q1": {
+      "primary": "market",
+      "fallback": "interim",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": null
+    },
+    "q2": {
+      "primary": "stack",
+      "fallback": "stack",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": {
+        "coef": [
+          0.4787789979673797,
+          0.8030829116885104
+        ],
+        "intercept": -0.24220810668018053
+      }
+    },
+    "q3": {
+      "primary": "stack",
+      "fallback": "stack",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": {
+        "coef": [
+          0.35193220836959344,
+          0.6202475600271681
+        ],
+        "intercept": -0.007841867914794125
+      }
+    },
+    "q4": {
+      "primary": "interim",
+      "fallback": "interim",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": null
+    },
+    "q5": {
+      "primary": "interim",
+      "fallback": "interim",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": null
+    },
+    "q6": {
+      "primary": "mkt",
+      "fallback": "base_season",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": null
+    },
+    "q7": {
+      "primary": "interim_total",
+      "fallback": "interim_total",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": {
+        "coef": [
+          0.8812955602514143,
+          0.4096799124295465
+        ],
+        "intercept": 0.008545061340818871
+      }
+    },
+    "q8": {
+      "primary": "stack",
+      "fallback": "stack",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": {
+        "coef": [
+          0.7908124752421141,
+          0.4663958995088689
+        ],
+        "intercept": -0.36277228585200355
+      }
+    },
+    "q9": {
+      "primary": "interim",
+      "fallback": "interim",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": null
+    },
+    "q10": {
+      "primary": "base_season",
+      "fallback": "base_season",
+      "recal_primary": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "recal_fallback": {
+        "a": 0.0,
+        "b": 1.0
+      },
+      "stack": null
+    }
+  }
+}

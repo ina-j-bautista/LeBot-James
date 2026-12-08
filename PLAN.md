@@ -26,7 +26,7 @@ pbp — play-by-play: period, clock (seconds remaining), event type, running hom
 
 Done when: validation checks pass for every game, row counts look right (~1,230 games per full season), and a re-run loads nothing new.
 
-Phase 1b — Historical closing lines (needed for Q1/Q6/Q7 modeling)
+[x] Phase 1b — Historical closing lines (done 2026-12-08 as far as free data allows: Mendeley moneylines -> closing_lines, 3,435 games; no spreads/totals)
 
 nba_api has no betting lines. Without the historical spread and total we can't learn "Q6 probability given the spread" or measure how much better than the market we are. Options, cheapest first: a public historical NBA odds dataset (CSV) that I download and drop in data/external/; The Odds API historical endpoint (paid). Prompt once I have the file:
 
@@ -60,7 +60,7 @@ Each simulated game produces Q1–Q10 outcomes; probabilities are the means. Exp
 
 Done when: the simulator runs in under ~10 seconds per game and outputs look sensible against base rates.
 
-[~] Phase 5 — Market priors (reworked 2026-12-08 for the Odds API FREE tier: Q1 lines free from nba_api live odds and checked live; props need ODDS_API_KEY in .env; Q1 blend weight from the Mendeley closing-odds CSV still to do. Details in TODO.md)
+[~] Phase 5 — Market priors (2026-12-08 late: model v2 uses the market for Q1/Q6, total in Q7, standard props shown + logged; props calibrator after ~3 weeks. Earlier: reworked 2026-12-08 for the Odds API FREE tier: Q1 lines free from nba_api live odds and checked live; props need ODDS_API_KEY in .env; Q1 blend weight from the Mendeley closing-odds CSV still to do. Details in TODO.md)
 
 Goal: use sportsbook prices where they exist.
 
@@ -117,7 +117,7 @@ Performance — Brier per question over time (line chart), reliability curve per
 
 Done when: all three pages work against local data.
 
-[ ] Phase 11 — Shadow week, then go live
+[~] Phase 11 — Shadow week, then go live (2026-12-08: going live directly; the first live week is the review week)
 
 Goal: trust the model on real upcoming games before betting the leaderboard on it.
 

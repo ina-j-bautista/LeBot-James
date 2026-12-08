@@ -30,7 +30,8 @@ def load_market(path: Path | None = None) -> pd.DataFrame:
     from nba_api.stats.static import teams
 
     path = path or data_dir() / "external" / CSV_NAME
-    m = pd.read_csv(path, usecols=["date_utc", "home_team", "away_team", "home_no_vig_close_prob", "home_won"])
+    m = pd.read_csv(path, usecols=["date_utc", "home_team", "away_team", "home_no_vig_close_prob", "home_won",
+                                   "n_books"])
     tid = {t["full_name"]: t["id"] for t in teams.get_teams()}
     m["home_team_id"], m["away_team_id"] = m["home_team"].map(tid), m["away_team"].map(tid)
     unmatched = m[m["home_team_id"].isna() | m["away_team_id"].isna()]
@@ -38,7 +39,8 @@ def load_market(path: Path | None = None) -> pd.DataFrame:
         raise ValueError(f"unmapped team names: {sorted(set(unmatched['home_team']) | set(unmatched['away_team']))}")
     m["date"] = pd.to_datetime(m["date_utc"])
     return m.rename(columns={"home_no_vig_close_prob": "p_mkt"})[
-        ["date", "home_team_id", "away_team_id", "p_mkt", "home_won"]].astype({"home_team_id": int, "away_team_id": int})
+        ["date", "home_team_id", "away_team_id", "p_mkt", "home_won", "n_books"]].astype(
+        {"home_team_id": int, "away_team_id": int})
 
 
 def join_market(games: pd.DataFrame, mkt: pd.DataFrame) -> pd.DataFrame:

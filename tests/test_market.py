@@ -188,3 +188,29 @@ def test_missing_key_is_a_clear_error(monkeypatch, tmp_path):
 
 def test_eastern_date():
     assert odds.eastern_date("2026-12-08T00:30:00Z") == "2026-12-07"
+
+
+def test_daily_paid_pull_is_cached_late_runs_never_spend_and_stale_copies_refresh(tmp_path, monkeypatch):
+    import os
+    import time
+
+    monkeypatch.setenv("FORECASTER_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("ODDS_API_KEY", "k")
+    import forecaster.ingest.http as http
+    monkeypatch.setattr(http, "THROTTLE_SECONDS", 0.0)
+    s = FakeSession()
+    c = odds.OddsClient(session=s)
+    with pytest.raises(odds.NotCached):
+        c.daily_totals("2026-12-08", cached_only=True)          # late run before any pull: no call
+    assert s.calls == []
+    c.daily_totals("2026-12-08", max_age_hours=6)
+    c.daily_totals("2026-12-08", max_age_hours=6)               # same day, fresh: served from cache
+    c.daily_totals("2026-12-08", cached_only=True)
+    assert len(s.calls) == 1
+    cp = next((tmp_path / "raw" / "odds").rglob("*.json"))
+    old = time.time() - 7 * 3600
+    os.utime(cp, (old, old))
+    c.daily_totals("2026-12-08", cached_only=True)              # late: stale but never spends
+    assert len(s.calls) == 1
+    c.daily_totals("2026-12-08", max_age_hours=6)               # main run: 7 h old -> re-pulled
+    assert len(s.calls) == 2

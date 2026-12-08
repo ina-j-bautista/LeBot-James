@@ -40,15 +40,19 @@ def today_page():
     hedge = st.checkbox("Also make the hedged hand entry", value=True)
     if st.button("Refresh data", help="Pulls new games, the latest injury report and schedule, then re-runs "
                                       "the calibrated simulator (about 20 s per game)"):
-        from forecaster import predict_sim
+        from forecaster import predict_sim, predict_v2
         from forecaster.ingest.db import connect
         from forecaster.ingest.games import current_season, ingest_season
+        from forecaster.models.v2 import V2_PATH
 
         with st.spinner("Loading new games, injury report and simulations..."):
             con = connect()
             try:
                 ingest_season(con, current_season())
-                out = predict_sim.run(con, day, 0.5 if hedge else None)
+                if V2_PATH.exists():          # model v2 (market-informed), same as the CLI default
+                    out = predict_v2.run(con, day, 0.5 if hedge else None)
+                else:
+                    out = predict_sim.run(con, day, 0.5 if hedge else None)
             finally:
                 con.close()
         if out is None:
@@ -71,13 +75,13 @@ def today_page():
             if len(warn):
                 st.warning("Still open: " + ", ".join(f"{r.player} ({r.team}, {r.status})" for r in warn.itertuples()))
             cols = ["question", "question_text", "probability"] + (["hedged"] if "hedged" in g else []) + [
-                "method", "sim_raw", "interim", "base_rate"]
+                "method", "sim_raw", "interim", "base_rate", "mkt_props", "alt_check"]
             if "market" in g:
                 cols.append("market")
             st.dataframe(g[[c for c in cols if c in g]], hide_index=True, width="stretch")
 
     st.subheader("Copy as table")
-    for col, title in (("probability", "Bot entry"), ("hedged", "Hand entry")):
+    for col, title in (("probability", "Bot entry"), ("hedged", "Hand entry"), ("bold", "Bold (not the main output)")):
         if col in pred:
             wide = pred.pivot(index="game", columns="question", values=col)[QCOLS]
             text = "| game | " + " | ".join(QCOLS) + " |\n|---|" + "---|" * 10 + "\n" + "\n".join(

@@ -26,42 +26,27 @@ def roster_sides(con, game_date: str, home_id: int, away_id: int, season: str) -
     return {names[pid]: side[t] for pid, t in team.items() if t in side and pid in names.index}
 
 
-def run(con, game_date: str, n_sims: int = 20000, client: odds.OddsClient | None = None) -> tuple[Path, pd.DataFrame]:
+def run(con, game_date: str, n_sims: int = 20000, client: odds.OddsClient | None = None,
+        alt_check: bool = False) -> tuple[Path, pd.DataFrame]:
     from forecaster.ingest.schedule import games_on
+    from forecaster.market_live import snapshot
     from forecaster.models.game import simulate
 
-    from nba_api.stats.static import teams
-
-    full = {t["id"]: t["full_name"] for t in teams.get_teams()}
     client = client or odds.OddsClient()
     upcoming = games_on(game_date)
-    nba_lines = odds.nba_live_lines(game_date)          # free: h2h + spreads keyed by NBA game id
-    notes, ev_of = [], {}
-    try:
-        events = client.events(game_date)               # free endpoint; also refreshes the usage reading
-        ev_of = odds.match_events(events, upcoming)
-    except odds.MissingKey as err:
-        notes.append(f"No props: {err}")
-    rows, cov = [], []
+    snap, notes = snapshot(con, game_date, upcoming, client, alt_check=alt_check)
+    rows = []
     for _, g in upcoming.iterrows():
-        home, away = full[int(g["home_team_id"])], full[int(g["away_team_id"])]
-        game = nba_lines.get(g["game_id"], odds.nba_lines_frame({"homeTeamId": 0, "awayTeamId": 0}))
-        props = odds.outcomes_frame({})
-        eid = ev_of.get(g["game_id"])
-        if eid is not None:
-            try:
-                props = odds.outcomes_frame(client.event_odds(game_date, eid))
-            except odds.BudgetExhausted as err:
-                notes.append(str(err))
-                ev_of = {}                               # no further credit-costing calls this run
         name = f"{g['away_tricode']} @ {g['home_tricode']}"
-        cov.append(odds.coverage(pd.concat([game, props], ignore_index=True)).assign(game=name))
-        sides = roster_sides(con, game_date, g["home_team_id"], g["away_team_id"], g["season"])
-        mk = market.market_probs(game, props, home, away, sides)
+        m = snap.get(g["game_id"], {})
+        mk = {"q1": m.get("p_home"), "q8": m.get("props_q8"), "q9": m.get("props_q9"), "q10": m.get("props_q10")}
         sim = simulate(con, int(g["home_team_id"]), int(g["away_team_id"]), game_date, n=n_sims)
         for q in interim.QS:
+            alt = m.get(f"alt_{q}")
             rows.append({"game": name, "question": q.upper(), "simulator": round(100 * sim[q]),
-                         "market": None if mk.get(q) is None else round(100 * mk[q])})
+                         "market": None if mk.get(q) is None else round(100 * mk[q]),
+                         "alt_check": None if alt is None else round(100 * alt),
+                         "total": m.get("total"), "spread": m.get("home_spread")})
     df = pd.DataFrame(rows)
     usage = odds.load_usage()
     out = ROOT / "reports" / f"market_{game_date}.md"
@@ -69,16 +54,13 @@ def run(con, game_date: str, n_sims: int = 20000, client: odds.OddsClient | None
             f"Generated {dt.datetime.now():%Y-%m-%d %H:%M}. Odds API credits this run: {client.credits_used}; "
             f"month to date: {usage['used']} used, {usage['remaining']} remaining "
             f"(guard stops at {odds.BUDGET_LIMIT}).",
-            "Q1 from the free NBA live odds feed; Q8/Q9/Q10 from Odds API alternate lines (flat "
-            f"{market.ONE_SIDED_MARGIN:.0%} vig removed). Market = median across books; blank = no market. "
-            "Uncalibrated simulator.", ""]
-    text += [f"- {n}" for n in dict.fromkeys(notes)] + ([""] if notes else [])
+            "Q1 from the free NBA live odds feed; Q8/Q9/Q10 from the standard two-sided player_points/player_threes "
+            "lines (de-vigged; NB for points, Poisson for threes); alt_check = alternate lines with a flat "
+            f"{market.ONE_SIDED_MARGIN:.0%} vig. Uncalibrated simulator.", ""]
+    text += [f"- {n}" for n in notes] + ([""] if notes else [])
     for game, g in df.groupby("game", sort=False):
-        text += [f"## {game}", "", md_table(g.set_index("question")[["simulator", "market"]], fmt="{:.0f}"), ""]
-    if cov:
-        c = pd.concat(cov, ignore_index=True)
-        if len(c):
-            text += ["## Coverage (books returning each market)", "",
-                     md_table(c.set_index("game")[["market", "books", "rows"]]), ""]
+        first = g.iloc[0]
+        text += [f"## {game} (total {first['total']}, home spread {first['spread']})", "",
+                 md_table(g.set_index("question")[["simulator", "market", "alt_check"]], fmt="{:.0f}"), ""]
     out.write_text("\n".join(text), encoding="utf-8")
     return out, df

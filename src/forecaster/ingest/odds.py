@@ -3,7 +3,9 @@
 Plan: Odds API FREE tier only (500 credits/month, no historical). Never assume a paid plan.
   - Game lines (moneyline, spread) come from nba_api's live Odds endpoint (free, no key, keyed by
     NBA game id). It has no totals. The Odds API main endpoint is only a fallback (game_lines()).
-  - Per-event props: player_points_alternate, player_threes_alternate only (~2 credits per game).
+  - Per-event props: standard two-sided player_points, player_threes (~2 credits per game, once a
+    day: cached). Alternates (player_*_alternate) only on request, as a cross-check (+2 per game).
+  - Totals: one main-endpoint call per day, markets=totals (1 credit, cached for the day).
   - Budget guard: every Odds API response's x-requests-used / x-requests-remaining is stored in
     data/odds_usage.json; no credit-costing call is made once usage reaches BUDGET_LIMIT (450), or
     when the call's estimated cost would cross it. /events is free and refreshes the reading.
@@ -38,7 +40,12 @@ BUDGET_LIMIT = 450      # stop all credit-costing Odds API calls at this monthly
 # Main-endpoint markets (fallback only: game lines normally come free from nba_api).
 GAME_MARKETS = ["h2h", "spreads", "totals"]
 # Per-event markets: cost = unique markets returned x regions.
-PROP_MARKETS = ["player_points_alternate", "player_threes_alternate"]
+PROP_MARKETS = ["player_points", "player_threes"]
+ALT_MARKETS = ["player_points_alternate", "player_threes_alternate"]   # cross-check only
+
+
+class NotCached(RuntimeError):
+    """cached_only=True and nothing is cached for this call today (no credits spent)."""
 
 
 class MissingKey(RuntimeError):
@@ -90,7 +97,8 @@ class OddsClient:
     log_rows: list = field(default_factory=list)
     session: object = None          # requests-compatible session (injected in tests)
 
-    def _get(self, path: str, params: dict, cache_day: str, est_cost: int = 0, refresh: bool = True) -> dict:
+    def _get(self, path: str, params: dict, cache_day: str, est_cost: int = 0, refresh: bool = True,
+             cached_only: bool = False, max_age_hours: float | None = None) -> dict:
         """GET BASE_URL+path. Cached per day under a key built from the path and params (no API key).
 
         est_cost > 0 marks a credit-costing call: it is refused (before any request) if it could
@@ -102,6 +110,12 @@ class OddsClient:
         key_src = json.dumps({"path": path, **params}, sort_keys=True)
         cache_key = f"{cache_day}/{hashlib.sha1(key_src.encode()).hexdigest()[:16]}"
 
+        cp = cache_path("odds", cache_key)
+        if (not refresh and not cached_only and max_age_hours is not None and cp.exists()
+                and (dt.datetime.now().timestamp() - cp.stat().st_mtime) / 3600 > max_age_hours):
+            refresh = True                   # today's copy is too old for a main run: pull again
+        if cached_only and (refresh or not cp.exists()):
+            raise NotCached(f"{path} not cached for {cache_day}")
         key = api_key()                      # outside fetch_cached: a missing key is not retried
 
         def call():
@@ -136,11 +150,21 @@ class OddsClient:
                                                    "oddsFormat": self.odds_format}, day,
                          est_cost=len(markets) * self._n_regions())
 
-    def event_odds(self, day: str, event_id: str, markets: tuple[str, ...] = tuple(PROP_MARKETS)) -> dict:
+    def daily_totals(self, day: str, cached_only: bool = False, max_age_hours: float | None = None) -> list[dict]:
+        """Game totals for every NBA event: one call per day (1 credit), then served from the cache
+        (re-pulled when the cached copy is older than max_age_hours)."""
+        return self._get(f"/sports/{SPORT}/odds", {"regions": self.regions, "markets": "totals",
+                                                   "oddsFormat": self.odds_format}, day,
+                         est_cost=self._n_regions(), refresh=False, cached_only=cached_only,
+                         max_age_hours=max_age_hours)
+
+    def event_odds(self, day: str, event_id: str, markets: tuple[str, ...] = tuple(PROP_MARKETS),
+                   refresh: bool = True, cached_only: bool = False, max_age_hours: float | None = None) -> dict:
         """Per-event props. Charged per unique market RETURNED x regions; estimated at the maximum."""
         return self._get(f"/sports/{SPORT}/events/{event_id}/odds",
                          {"regions": self.regions, "markets": ",".join(markets), "oddsFormat": self.odds_format},
-                         day, est_cost=len(markets) * self._n_regions())
+                         day, est_cost=len(markets) * self._n_regions(), refresh=refresh, cached_only=cached_only,
+                         max_age_hours=max_age_hours)
 
 
 def record_usage(headers, row: dict) -> None:

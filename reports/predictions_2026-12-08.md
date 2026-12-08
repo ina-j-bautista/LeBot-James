@@ -1,24 +1,17 @@
-# Predictions for 2026-12-08 (US date), calibrated simulator
+# Predictions for 2026-12-08 (US date), model v2
 
-Generated 2026-12-08 09:59 local. Injury report: 2026-12-07 20:45:00 ET. The simulator adjusts for every listed player's status. Per-question method chosen by the Phase 6 walk-forward backtest (reports/backtest.md).
+Generated 2026-12-08 13:12 local. Injury report: 2026-12-08 00:00:00 ET. Model v2 tuned 2026-12-08T12:35:42 on 2024-25, 2025-26 (reports/backtest_v2.md). Q1 = market moneyline when posted; Q10 (and Q6 without a line) = current-season base rate. base_rate column and the hedge anchor = current-season rate.
 
 ## Bot entry (calibrated: submit as-is)
 
 | game | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 |
 |---|---|---|---|---|---|---|---|---|---|---|
-| BOS @ ATL | 48 | 54 | 35 | 37 | 49 | 30 | 50 | 42 | 66 | 56 |
-| SAS @ MEM | 46 | 43 | 83 | 55 | 72 | 30 | 52 | 44 | 60 | 56 |
-
-## Hand entry (hedged: keeps 50% of the bot's distance from the base rate)
-
-| game | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Q8 | Q9 | Q10 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| BOS @ ATL | 51 | 55 | 43 | 41 | 46 | 30 | 54 | 50 | 63 | 56 |
-| SAS @ MEM | 50 | 49 | 67 | 50 | 58 | 30 | 55 | 51 | 60 | 56 |
+| BOS @ ATL | 35 | 53 | 36 | 37 | 49 | 31 | 40 | 42 | 66 | 52 |
+| SAS @ MEM | 25 | 44 | 82 | 55 | 72 | 26 | 43 | 43 | 60 | 52 |
 
 ## Re-run before tip?
 
-These key players' status is still open. The simulator uses a play probability for them (Questionable ~55%, Doubtful ~15%); re-run once their status is final.
+Still open: run `predict --late` closer to tip (re-pulls the report and the lines).
 
 | game | team | player | status | ppg | mpg |
 |---|---|---|---|---|---|
@@ -26,47 +19,36 @@ These key players' status is still open. The simulator uses a play probability f
 | SAS @ MEM | MEM | Cedric Coward | Questionable | 15.6 | 28.9 |
 | SAS @ MEM | MEM | Jerami Grant | Questionable | 10.6 | 22.3 |
 
-## Method per question
-
-| question | question_text | method |
-|---|---|---|
-| Q1 | Will the home team win? | stack |
-| Q2 | Will 2+ players record a double-double? | stack |
-| Q3 | Will the home bench outscore the away bench? | stack |
-| Q4 | Will the home team commit more turnovers? | interim |
-| Q5 | Will the home team commit more team fouls? | interim |
-| Q6 | Will both teams lead at some point in the 4th quarter? | base |
-| Q7 | Will both teams score 25+ in the 1st quarter? | stack |
-| Q8 | Will any player score 30+? | stack |
-| Q9 | Will any player make 5+ threes? | interim |
-| Q10 | Will any player on the losing team score 25+? | base |
-
 ## BOS @ ATL, tip 2026-12-09T00:00:00Z
 
-| question | question_text | probability | hedged | method | sim_raw | interim | base_rate |
+Market: home ML 35.1%, home spread +5.5, total 216.5. mkt_props = standard props via NB/Poisson (shown, not used: no history to calibrate it yet); alt_check = alternate lines.
+
+| question | question_text | probability | method | interim | base_rate | mkt_props | alt_check |
 |---|---|---|---|---|---|---|---|
-| Q1 | Will the home team win? | 48 | 51 | stack | 49.8 | 49.0 | 54.5 |
-| Q2 | Will 2+ players record a double-double? | 54 | 55 | stack | 73.1 | 46.2 | 55.0 |
-| Q3 | Will the home bench outscore the away bench? | 35 | 43 | stack | 18.4 | 47.8 | 50.7 |
-| Q4 | Will the home team commit more turnovers? | 37 | 41 | interim | 41.8 | 37.3 | 45.1 |
-| Q5 | Will the home team commit more team fouls? | 49 | 46 | interim | 52.6 | 48.7 | 44.3 |
-| Q6 | Will both teams lead at some point in the 4th quarter? | 30 | 30 | base | 31.9 | 32.0 | 30.0 |
-| Q7 | Will both teams score 25+ in the 1st quarter? | 50 | 54 | stack | 47.6 | 51.8 | 57.1 |
-| Q8 | Will any player score 30+? | 42 | 50 | stack | 57.0 | 39.6 | 58.8 |
-| Q9 | Will any player make 5+ threes? | 66 | 63 | interim | 71.9 | 65.6 | 60.6 |
-| Q10 | Will any player on the losing team score 25+? | 56 | 56 | base | 57.4 | 40.8 | 55.8 |
+| Q1 | Will the home team win? | 35 | market | 49.0 | 52.5 |  |  |
+| Q2 | Will 2+ players record a double-double? | 53 | stack | 46.2 | 47.9 |  |  |
+| Q3 | Will the home bench outscore the away bench? | 36 | stack | 47.8 | 50.0 |  |  |
+| Q4 | Will the home team commit more turnovers? | 37 | interim | 37.3 | 46.1 |  |  |
+| Q5 | Will the home team commit more team fouls? | 49 | interim | 48.7 | 44.0 |  |  |
+| Q6 | Will both teams lead at some point in the 4th quarter? | 31 | mkt | 32.0 | 29.0 |  |  |
+| Q7 | Will both teams score 25+ in the 1st quarter? | 40 | interim_total | 51.8 | 54.5 |  |  |
+| Q8 | Will any player score 30+? | 42 | stack | 39.6 | 53.8 | 52.5 |  |
+| Q9 | Will any player make 5+ threes? | 66 | interim | 65.6 | 59.4 | 68.7 |  |
+| Q10 | Will any player on the losing team score 25+? | 52 | base_season | 40.8 | 52.3 | 57.8 |  |
 
 ## SAS @ MEM, tip 2026-12-09T02:30:00Z
 
-| question | question_text | probability | hedged | method | sim_raw | interim | base_rate |
+Market: home ML 25.2%, home spread +8.0, total 219.5. mkt_props = standard props via NB/Poisson (shown, not used: no history to calibrate it yet); alt_check = alternate lines.
+
+| question | question_text | probability | method | interim | base_rate | mkt_props | alt_check |
 |---|---|---|---|---|---|---|---|
-| Q1 | Will the home team win? | 46 | 50 | stack | 48.7 | 48.2 | 54.5 |
-| Q2 | Will 2+ players record a double-double? | 43 | 49 | stack | 58.2 | 44.8 | 55.0 |
-| Q3 | Will the home bench outscore the away bench? | 83 | 67 | stack | 86.1 | 81.2 | 50.7 |
-| Q4 | Will the home team commit more turnovers? | 55 | 50 | interim | 57.6 | 54.8 | 45.1 |
-| Q5 | Will the home team commit more team fouls? | 72 | 58 | interim | 64.5 | 72.1 | 44.3 |
-| Q6 | Will both teams lead at some point in the 4th quarter? | 30 | 30 | base | 32.4 | 33.6 | 30.0 |
-| Q7 | Will both teams score 25+ in the 1st quarter? | 52 | 55 | stack | 52.9 | 52.4 | 57.1 |
-| Q8 | Will any player score 30+? | 44 | 51 | stack | 52.9 | 49.3 | 58.8 |
-| Q9 | Will any player make 5+ threes? | 60 | 60 | interim | 54.8 | 59.9 | 60.6 |
-| Q10 | Will any player on the losing team score 25+? | 56 | 56 | base | 49.3 | 48.2 | 55.8 |
+| Q1 | Will the home team win? | 25 | market | 48.2 | 52.5 |  |  |
+| Q2 | Will 2+ players record a double-double? | 44 | stack | 44.8 | 47.9 |  |  |
+| Q3 | Will the home bench outscore the away bench? | 82 | stack | 81.2 | 50.0 |  |  |
+| Q4 | Will the home team commit more turnovers? | 55 | interim | 54.8 | 46.1 |  |  |
+| Q5 | Will the home team commit more team fouls? | 72 | interim | 72.1 | 44.0 |  |  |
+| Q6 | Will both teams lead at some point in the 4th quarter? | 26 | mkt | 33.6 | 29.0 |  |  |
+| Q7 | Will both teams score 25+ in the 1st quarter? | 43 | interim_total | 52.4 | 54.5 |  |  |
+| Q8 | Will any player score 30+? | 43 | stack | 49.3 | 53.8 | 62.7 |  |
+| Q9 | Will any player make 5+ threes? | 60 | interim | 59.9 | 59.4 | 40.8 |  |
+| Q10 | Will any player on the losing team score 25+? | 52 | base_season | 48.2 | 52.3 | 46.7 |  |

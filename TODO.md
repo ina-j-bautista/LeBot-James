@@ -2,6 +2,20 @@
 
 Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
+## Model v2 (2026-12-08, late) — market-informed, now the `predict` default
+
+- `closing-lines` loads Mendeley into `closing_lines` (3,435/3,447 matched; moneyline only, ends 2026-03-13). Live pulls go to `market_lines` (training data for later).
+- `backtest-v2` tunes on 2024-25/2025-26 -> reports/backtest_v2.md + models/final_v2.json. `backtest-v2 --holdout` scored 2026-27 ONCE (reports/holdout_2026-27.md); a repeat needs --force. Don't re-tune off the holdout.
+- Chosen: Q1 market (fallback interim), Q2/Q3/Q8 simulator stack, Q4/Q5/Q9/Q10 interim, Q6 logistic on p and |p-.5|, Q7 interim + total. Then every output goes through a frozen Platt slope layer.
+- 2024-25 sims were added to sim_backtest (needed for the stack to compete under the two-season rule). The sim params were fitted on 2023-24/2024-25, so 2024-25 sims are partly in-sample.
+- `predict --late` (no credits, diff >= 3 pts), `--bold`, `--alt-check`. Props (standard lines -> NB/Poisson) are shown and logged but NOT used: no history to calibrate them.
+- Decisions (user, 2026-12-08): slope layer OFF; Q10 = current-season base rate; Q6 without a line = current-season base rate (`backtest_v2.OVERRIDES`, kept on re-tune). Current-season rate = this season shrunk toward last with 100 pseudo-games; also the hedge anchor and the report's base_rate column.
+- Tested and NOT adopted: 90-day intercept recalibration (lost to raw on 9/10 questions in 2025-26). The models already track the drift (Q2 stack 48.9% pred vs 48.6% actual in 2025-26); in 2026-27 Q8/Q10 run LOW, not high.
+- Props: phi from each player's last 20 games with 28+ min. Main runs re-pull paid odds cached > 6 h ago (so run ~2 h before tip); --late never spends. Fit a props calibrator after ~3 weeks of logged pulls (needs a props log table: today only market_lines is logged, props live in reports/runs CSVs).
+- Going live now (user decision): the first live week replaces the shadow week; review in Phase 8 next Tuesday. Daily: `predict` ~2 h before first tip, `predict --late` ~60 min before each tip.
+- Next model work: Q3 injury-adjusted bench, Q4/Q5 referee foul rates + rest/b2b (refs are announced ~9 am ET game day: need a source). No spread-into-simulator.
+- Budget ~462 credits/month at 7.2 games/day, above the 450 guard.
+
 ## Status (2026-12-08, evening) — see "Next" at the bottom
 
 - **All four seasons loaded** (2023-24, 2024-25, 2025-26, 2026-27 to date): 4,015 games, all 9 validation checks pass. Labels, features and reports/base_rates.md rebuilt.

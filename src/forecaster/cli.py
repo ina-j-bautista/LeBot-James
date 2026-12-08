@@ -37,8 +37,16 @@ def build_parser() -> argparse.ArgumentParser:
                     help="also write a hedged entry keeping KEEP of the bot's distance from the base rate "
                          "(default 0.5 when given without a value)")
     pr.add_argument("--no-injuries", action="store_true", help="skip the official injury report")
-    pr.add_argument("--model", choices=["sim", "interim"],
-                    help="sim = calibrated simulator (default once models/calibration.json exists), interim = Phase 3 model")
+    pr.add_argument("--model", choices=["v2", "sim", "interim"],
+                    help="v2 = market-informed model (default once models/final_v2.json exists), "
+                         "sim = Phase 6 calibrated simulator, interim = Phase 3 model")
+    pr.add_argument("--late", action="store_true",
+                    help="v2: re-pull injuries + free lines (no Odds API credits) and list only forecasts that "
+                         "moved 3+ points since the last run")
+    pr.add_argument("--bold", action="store_true",
+                    help="v2: also show a bold column (1.4x further from 50 in log-odds, clipped 3-97)")
+    pr.add_argument("--alt-check", action="store_true",
+                    help="v2: also pull alternate prop lines as a cross-check (+~2 credits per game)")
     pr.add_argument("--sims", type=int, default=20000, help="simulations per game (sim model)")
 
     sub.add_parser("backtest-interim", help="walk-forward check of the interim model -> reports/interim_backtest.md")
@@ -58,6 +66,13 @@ def build_parser() -> argparse.ArgumentParser:
     bt.add_argument("--end")
     bt.add_argument("--sims", type=int, default=4000)
     bt.add_argument("--skip-sims", action="store_true", help="only re-evaluate stored simulations")
+
+    b2 = sub.add_parser("backtest-v2", help="tune model v2 on 2024-25/2025-26 -> reports/backtest_v2.md, "
+                                            "models/final_v2.json")
+    b2.add_argument("--holdout", action="store_true", help="score the frozen model on 2026-27 (once)")
+    b2.add_argument("--force", action="store_true", help="with --holdout: allow a repeat")
+
+    sub.add_parser("closing-lines", help="load the Mendeley closing moneylines into DuckDB (closing_lines)")
 
     ir = sub.add_parser("import-results", help="load settled contest results -> reports/crowd_analysis.md")
     ir.add_argument("path", help="CSV: date, game, question, my probability, crowd value, result, rbp, multiplier")
@@ -142,7 +157,45 @@ def main(argv: list[str] | None = None) -> int:
         game_date = args.date or default_date()
         from forecaster.models.calibrate import CALIB_PATH
 
-        model = args.model or ("sim" if CALIB_PATH.exists() else "interim")
+        from forecaster.models.v2 import V2_PATH
+
+        model = args.model or ("v2" if V2_PATH.exists() else "sim" if CALIB_PATH.exists() else "interim")
+        if model == "v2":
+            from forecaster import predict_v2
+
+            res = predict_v2.run(con, game_date, args.hedge, not args.no_injuries, args.late, args.alt_check,
+                                 args.bold, args.sims)
+            if res is None:
+                print(f"no regular-season games on {game_date}")
+                return 0
+            pred, qcols = res["pred"], [f"Q{i}" for i in range(1, 11)]
+            for n in res["notes"]:
+                print(f"note: {n}")
+            if args.late:
+                ch = res["changes"]
+                if not res["had_previous"]:
+                    print("no earlier run today: every forecast listed")
+                print(f"MOVED {predict_v2.LATE_MIN_CHANGE}+ POINTS" if len(ch) else "nothing moved 3+ points")
+                if len(ch):
+                    print(ch.to_string(index=False))
+                print(f"\nwrote {res['late_md']} (full table: {res['md']})")
+                return 0
+            print("BOT ENTRY (model v2)")
+            print(pred.pivot(index="game", columns="question", values="probability")[qcols].to_string())
+            if args.bold:
+                print("\nBOLD (not the main output)")
+                print(pred.pivot(index="game", columns="question", values="bold")[qcols].to_string())
+            if args.hedge is not None:
+                print(f"\nHAND ENTRY (hedged, keep={args.hedge})")
+                print(pred.pivot(index="game", columns="question", values="hedged")[qcols].to_string())
+            un = res["unsettled"]
+            if un is None:
+                print("\nINJURY REPORT UNAVAILABLE: check it by hand")
+            elif len(un):
+                print("\nSTILL QUESTIONABLE/DOUBTFUL (run predict --late closer to tip)")
+                print(un.to_string(index=False))
+            print(f"\nwrote {res['md']} (+ .csv)")
+            return 0
         if model == "sim":
             from forecaster import predict_sim
 
@@ -219,6 +272,32 @@ def main(argv: list[str] | None = None) -> int:
         backtest.finalize(rows, ev["choices"])
         print(ev["summary"].round(4).to_string())
         print(f"wrote {backtest.write_report(ev, args.start)}")
+        return 0
+    if args.command == "closing-lines":
+        from forecaster.ingest.lines import load_closing
+
+        r = load_closing(con)
+        print(f"Mendeley rows in our date range: {r['csv_rows_in_range']}, matched: {r['matched']} "
+              f"({r['matched'] / max(r['csv_rows_in_range'], 1):.1%}); file ends {r['csv_end']}")
+        print(r["per_season"].to_string())
+        return 0
+    if args.command == "backtest-v2":
+        from forecaster.evaluate import backtest_v2 as b2
+
+        if args.holdout:
+            try:
+                res = b2.run_holdout(con, args.force)
+            except b2.HoldoutAlreadyReported as err:
+                print(err)
+                return 1
+            print(res["main"].round(3).to_string())
+            print(res["slopes"].round(3).to_string())
+            print(f"wrote {b2.write(b2.render_holdout(res), f'holdout_{b2.HOLDOUT_SEASON}.md')}")
+            return 0
+        res = b2.run_tuning(con)
+        print(res["main"].round(3).to_string())
+        print(res["slopes"].round(3).to_string())
+        print(f"wrote {b2.write(b2.render_tuning(res), 'backtest_v2.md')} and models/final_v2.json")
         return 0
     if args.command == "import-results":
         from forecaster.evaluate import crowd
