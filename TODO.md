@@ -17,6 +17,14 @@ Read this together with CLAUDE.md and PLAN.md at the start of a session.
 - p_tie3/p_tie2 are pinned at caps (0.57/0.72): effective parameters soaking up end-game tie dynamics, not real shooting rates. Simulated OT 4.3% vs 4.8% actual.
 - sim-check (150 games, 2026-27): beats the base rate on 8/10 questions, +8.4 pts/game summed (interim +9.0). Uncalibrated biases: Q2 predicted 61% vs 47% actual, Q9 65% vs 59% (player-level dispersion fitted in the high-Q2 era). Phase 6 calibrates.
 
+## Phase 6: backtest + calibration (done 2026-12-08)
+
+- `python -m forecaster backtest` simulates every eligible game from 2025-11-05 (1,362 games, ~0.9 s each, injury report at 17:00 ET), stores raw probabilities in `sim_backtest` (resumable, keyed by a hash of the sim parameters), then fits calibrators walk-forward (14-day blocks, 300-game warm-up) and picks one method per question. `--skip-sims` re-evaluates only.
+- Chosen (998 scored games): Q1/Q2/Q3/Q7/Q8 stack (simulator + interim), Q4/Q5/Q9 interim, Q6/Q10 base rate. Total ~14.7 pts/game vs a base-rate crowd.
+- Q10: every method beats the base rate in 2025-26 (stack +1.7) but loses in 2026-27 (-1.2 over 257 games), so the both-seasons rule keeps the base rate. Revisit as 2026-27 grows.
+- Not done: market blend weight (needs historical lines, Phase 1b/5).
+- nbainjuries can hang on a download; `_with_timeout` (60 s) skips to the previous report. Fired on 4 dates in the backtest.
+
 ## Data quirks found in Phase 1 (handled in code)
 
 - **Stale pbp scores:** some non-scoring events (instant replay, end of period) carry an older, lower score, e.g. 0022301202's replay event after Hield's buzzer-beater. `parse_pbp` ignores a lower score on a non-scoring event; made shots and free throws always update it. 17 games were re-parsed; no Q6 label changed.

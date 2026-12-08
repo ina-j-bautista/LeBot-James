@@ -14,6 +14,7 @@ from dataclasses import dataclass
 import pandas as pd
 
 from forecaster.models import interim, players, simulator
+from forecaster.models.asof import check_before
 from forecaster.models.simulator import SimParams, TeamInput
 
 
@@ -107,6 +108,8 @@ def _date_data(con, date: pd.Timestamp, season: str, cache: dict | None):
     if len(feats_before) < 50:  # early season: league priors from everything before the date
         feats_before = con.execute("SELECT * FROM features WHERE game_date < ?", [date.date()]).fetchdf()
     pg = players.load_player_games(con, date, season)
+    check_before(feats_before, "game_date", date, "league priors")
+    check_before(pg, "game_date", date, "player games")
     out = (league_context(feats_before), pg, players.league_rates(pg))
     if cache is not None:
         cache.clear()           # one date at a time keeps memory flat
@@ -131,6 +134,7 @@ def simulate(con, home, away, date, injuries: dict | None = None, n: int = 20_00
     home_id, away_id = _team_id(con, home), _team_id(con, away)
     lg, pg, lgr = _date_data(con, date, season, cache)
     f = features_row(con, date, season, home_id, away_id, game_id)
+    check_before(f, ["h_last_date", "a_last_date"], date, "team features")
     proj_h = players.project_team(pg, home_id, season, injuries, lgr)
     proj_a = players.project_team(pg, away_id, season, injuries, lgr)
     if availability:

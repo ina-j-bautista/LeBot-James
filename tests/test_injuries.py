@@ -41,3 +41,19 @@ def test_hedge_cost_uses_base_rate_where_model_is_off():
     assert cost.loc["Q1", "bot"] == pytest.approx(100 * (0.25 - 0.01))
     assert cost.loc["Q1", "hedged"] == pytest.approx(100 * (0.25 - 0.09))
     assert cost.loc["Q6", "bot"] == pytest.approx(0.0)  # base rate submitted: no gain, no loss
+
+
+def test_fetch_timeout_abandons_a_hung_call():
+    import time
+
+    import pytest
+
+    from forecaster.ingest.injuries import _with_timeout
+
+    assert _with_timeout(lambda: 7, timeout=1) == 7
+    t = time.perf_counter()
+    with pytest.raises(TimeoutError):
+        _with_timeout(lambda: time.sleep(30), timeout=0.2)
+    assert time.perf_counter() - t < 2
+    with pytest.raises(ValueError):
+        _with_timeout(lambda: int("x"), timeout=1)

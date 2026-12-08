@@ -68,7 +68,7 @@ Read CLAUDE.md. Add ingest/odds.py using The Odds API: moneyline, spread, total,
 
 Done when: for one upcoming game I can see market-implied probabilities next to simulator probabilities.
 
-[ ] Phase 6 — Backtest + calibration (start with /plan)
+[x] Phase 6 — Backtest + calibration (done 2026-12-08: `backtest`; reports/backtest.md, models/calibration.json; market blend waits for Phase 5 data)
 
 Goal: prove the model is calibrated and better than base rates.
 

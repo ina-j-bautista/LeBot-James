@@ -35,6 +35,32 @@ RETURN_STATUSES = {"Questionable", "Probable", "Doubtful"}
 
 # ---------- fetch ----------
 
+FETCH_TIMEOUT = 60.0   # seconds; nbainjuries sets no timeout and can hang forever on a stalled download
+
+
+def _with_timeout(fn, timeout: float | None = None):
+    """Run fn() in a daemon thread; raise TimeoutError if it doesn't finish in time.
+
+    The hung thread is abandoned (daemon, so it can't block interpreter exit)."""
+    import threading
+
+    box: dict = {}
+
+    def target():
+        try:
+            box["value"] = fn()
+        except BaseException as err:  # re-raised in the caller
+            box["error"] = err
+
+    t = threading.Thread(target=target, daemon=True)
+    t.start()
+    t.join(FETCH_TIMEOUT if timeout is None else timeout)
+    if t.is_alive():
+        raise TimeoutError(f"injury report fetch took longer than {timeout or FETCH_TIMEOUT:.0f} s")
+    if "error" in box:
+        raise box["error"]
+    return box["value"]
+
 def _report_rows(ts: dt.datetime) -> list[dict] | None:
     """Rows of the report published at `ts` (naive ET), cached on disk; None if no such report."""
     from nbainjuries import injury
@@ -42,9 +68,9 @@ def _report_rows(ts: dt.datetime) -> list[dict] | None:
     path = cache_path("injury_report", ts.strftime("%Y-%m-%d_%H%M"))
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
-    if not injury.check_reportvalid(ts):
+    if not _with_timeout(lambda: injury.check_reportvalid(ts)):
         return None
-    df = injury.get_reportdata(ts, return_df=True)
+    df = _with_timeout(lambda: injury.get_reportdata(ts, return_df=True))
     rows = df.astype(object).where(df.notna(), None).to_dict("records")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(rows, default=str), encoding="utf-8")

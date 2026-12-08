@@ -17,6 +17,7 @@ dependencies = [
     "duckdb",
     "python-dotenv",
     "requests",
+    "matplotlib",
 ]
 
 [project.optional-dependencies]
