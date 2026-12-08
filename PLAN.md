@@ -105,7 +105,7 @@ closing lines only if Phase 1b data exists (closing lines are known at tip, so t
 
 Done when: the leakage-guard test passes and the replay summary exists. Bring the summary to chat for review.
 
-[ ] Phase 10 — Rudimentary UI (Streamlit)
+[x] Phase 10 — Rudimentary UI (Streamlit) (done 2026-12-08: `streamlit run app/streamlit_app.py`)
 
 Goal: a simple local web page instead of the terminal.
 

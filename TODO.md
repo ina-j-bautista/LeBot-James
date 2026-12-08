@@ -17,6 +17,16 @@ Read this together with CLAUDE.md and PLAN.md at the start of a session.
 - p_tie3/p_tie2 are pinned at caps (0.57/0.72): effective parameters soaking up end-game tie dynamics, not real shooting rates. Simulated OT 4.3% vs 4.8% actual.
 - sim-check (150 games, 2026-27): beats the base rate on 8/10 questions, +8.4 pts/game summed (interim +9.0). Uncalibrated biases: Q2 predicted 61% vs 47% actual, Q9 65% vs 59% (player-level dispersion fitted in the high-Q2 era). Phase 6 calibrates.
 
+## Daily workflow (from 2026-12-08)
+
+```
+.venv\Scripts\python.exe -m forecaster ingest --season 2026-27
+.venv\Scripts\python.exe -m forecaster predict --date <US date> --hedge     # calibrated simulator
+```
+Or `streamlit run app/streamlit_app.py` -> Today -> Refresh data. Re-run within ~1 h of tip if the report lists key players as still Questionable/Doubtful. Bring reports/predictions_<date>.md to the claude.ai chat with the Forecasters Challenge plugin to submit.
+
+Open items: Phase 5 live check (needs ODDS_API_KEY; see docs/odds_api_brief.md), Phase 8 needs settled results (`import-results`), Phase 11 shadow week. Re-run `backtest` (it only simulates new games) every week or two so calibration keeps up with 2026-27.
+
 ## Phase 6: backtest + calibration (done 2026-12-08)
 
 - `python -m forecaster backtest` simulates every eligible game from 2025-11-05 (1,362 games, ~0.9 s each, injury report at 17:00 ET), stores raw probabilities in `sim_backtest` (resumable, keyed by a hash of the sim parameters), then fits calibrators walk-forward (14-day blocks, 300-game warm-up) and picks one method per question. `--skip-sims` re-evaluates only.
