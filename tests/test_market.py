@@ -57,6 +57,7 @@ def test_devig_and_median_across_books():
 def test_player_thresholds_use_the_right_line():
     p30 = market.player_over(frame(), ["player_points_alternate"], 30)
     assert set(p30) == {"Star A"}
+    # milestone line with both sides priced: two-sided de-vig (flat margin is only for Over-only)
     assert p30["Star A"] == pytest.approx(market.devig_pair(1 / 2.50, 1 / 1.55))
     p25 = market.player_over(frame(), ["player_points_alternate"], 25)
     assert set(p25) == {"Star A", "Guard B"}
@@ -122,6 +123,60 @@ def test_client_logs_credits_caches_and_keeps_key_out_of_cache(tmp_path, monkeyp
     assert s.calls[0][1]["apiKey"] == "secret-test-key"
     cached = list((tmp_path / "raw" / "odds").rglob("*.json"))
     assert cached and all("secret-test-key" not in p.read_text() for p in cached)
+
+
+def test_usage_is_recorded_from_headers(tmp_path, monkeypatch):
+    monkeypatch.setenv("FORECASTER_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("ODDS_API_KEY", "k")
+    import forecaster.ingest.http as http
+    monkeypatch.setattr(http, "THROTTLE_SECONDS", 0.0)
+    odds.OddsClient(session=FakeSession()).event_odds("2026-12-07", "evt1")
+    u = odds.load_usage()
+    assert u["used"] == odds.FREE_QUOTA - 490 and u["remaining"] == 490 and u["calls"][-1]["credits"] == 3
+
+
+def test_budget_guard_blocks_before_any_request(tmp_path, monkeypatch):
+    monkeypatch.setenv("FORECASTER_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("ODDS_API_KEY", "k")
+    odds.save_usage({"used": odds.BUDGET_LIMIT - 1, "remaining": 51, "calls": []})
+    s = FakeSession()
+    c = odds.OddsClient(session=s)
+    with pytest.raises(odds.BudgetExhausted):
+        c.event_odds("2026-12-07", "evt1")          # 2 markets would cross the guard
+    with pytest.raises(odds.BudgetExhausted):
+        c.game_lines("2026-12-07")
+    assert s.calls == []
+
+
+def test_free_events_call_is_allowed_past_the_guard(tmp_path, monkeypatch):
+    monkeypatch.setenv("FORECASTER_DATA_DIR", str(tmp_path))
+    monkeypatch.setenv("ODDS_API_KEY", "k")
+    import forecaster.ingest.http as http
+    monkeypatch.setattr(http, "THROTTLE_SECONDS", 0.0)
+    odds.save_usage({"used": odds.BUDGET_LIMIT, "remaining": 50, "calls": []})
+    s = FakeSession()
+    odds.OddsClient(session=s).events("2026-12-07")
+    assert len(s.calls) == 1
+
+
+NBA_GAME = {"gameId": "0022600010", "homeTeamId": 1610612754, "awayTeamId": 1610612748, "markets": [
+    {"name": "2way", "books": [{"name": "FanDuel", "outcomes": [{"type": "home", "odds": "1.600"},
+                                                                {"type": "away", "odds": "2.400"}]}]},
+    {"name": "spread", "books": [{"name": "FanDuel", "outcomes": [
+        {"type": "home", "odds": "1.910", "spread": "-4.5"}, {"type": "away", "odds": "1.910", "spread": "4.5"}]}]},
+]}
+
+
+def test_nba_live_lines_feed_q1():
+    f = odds.nba_lines_frame(NBA_GAME)
+    assert set(f["market"]) == {"h2h", "spreads"}
+    assert f.loc[(f["market"] == "spreads") & (f["name"] == HOME), "point"].item() == -4.5
+    assert market.q1_home_win(f, HOME, AWAY) == pytest.approx(market.devig_pair(1 / 1.60, 1 / 2.40))
+
+
+def test_coverage_lists_books_per_market():
+    c = odds.coverage(frame()).set_index("market")
+    assert c.loc["h2h", "books"] == "bookA,bookB" and c.loc["h2h", "rows"] == 4
 
 
 def test_missing_key_is_a_clear_error(monkeypatch, tmp_path):

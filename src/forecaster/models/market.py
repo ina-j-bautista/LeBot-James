@@ -5,7 +5,10 @@ median across books -> combine per question. Inputs are outcomes_frame() rows (i
 
 Approximations (each marked where used):
   - Player events are treated as independent when combined (union / Poisson-binomial).
-  - One-sided alternate lines (only "Over" offered) are de-vigged with an assumed margin.
+  - Lines priced on both sides are de-vigged two-sided; Over-only lines (common for milestones)
+    get a flat ONE_SIDED_MARGIN removal.
+  - Free-tier plan: no double-double or 1st-quarter markets are requested, so Q2/Q7 stay None
+    (the functions remain for a future plan).
   - Q7 uses a bivariate normal for the two teams' 1st-quarter scores.
   - Q10 assumes a player's scoring is independent of whether his team wins.
 """
@@ -16,7 +19,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import multivariate_normal, norm
 
-ONE_SIDED_MARGIN = 0.06   # AMBIGUITY: assumed vig on alternate lines that have no opposite side
+ONE_SIDED_MARGIN = 0.05   # flat vig removed from an Over price when the book has no Under on that line
 Q1_TEAM_SD = 6.3          # sd of a team's 1st-quarter points around its expectation
 Q1_TEAM_CORR = 0.25       # correlation of the two teams' Q1 scores (pace)
 
@@ -42,9 +45,11 @@ def two_way(df: pd.DataFrame, market: str, a: str, b: str, player: str | None = 
     vals = []
     for _, g in m.groupby("book"):
         pa, pb = g.loc[g["name"] == a, "price"], g.loc[g["name"] == b, "price"]
-        if len(pa) and len(pb):
+        if len(pa) and len(pb):                 # both sides priced: two-sided de-vig
             vals.append(devig_pair(implied(pa.iloc[0]), implied(pb.iloc[0])))
         elif len(pa):
+            # AMBIGUITY: Over-only milestone line; the true margin is unknown, so remove a flat
+            # ONE_SIDED_MARGIN (milestone overs usually carry more vig than this, so p may be high).
             vals.append(min(float(implied(pa.iloc[0])) / (1 + ONE_SIDED_MARGIN), 0.99))
     return float(np.median(vals)) if vals else None
 

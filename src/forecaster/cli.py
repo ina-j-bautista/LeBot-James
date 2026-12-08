@@ -72,6 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     mk = sub.add_parser("market", help="market-implied probabilities vs the simulator (needs ODDS_API_KEY)")
     mk.add_argument("--date", help="US game date YYYY-MM-DD (default: today, US Eastern)")
+    sub.add_parser("market-q1", help="Q1 model vs the Mendeley closing market: Brier, spread, calibration slope, blend")
 
     sm = sub.add_parser("simulate", help="simulate one matchup and print Q1-Q10")
     sm.add_argument("--home", required=True, help="tricode or team id")
@@ -243,14 +244,20 @@ def main(argv: list[str] | None = None) -> int:
         print(res.groupby("q")[["pts_vs_50", "pts_vs_base"]].sum().round(2).to_string())
         print(f"wrote {replay.write(replay.render_games(res, label), f'replay_{label}.md')}")
         return 0
+    if args.command == "market-q1":
+        from forecaster.evaluate.market_q1 import run as mq1_run
+
+        path, _ = mq1_run(con)
+        print(path.read_text(encoding="utf-8"))
+        return 0
     if args.command == "market":
-        from forecaster.ingest.odds import MissingKey
+        from forecaster.ingest.odds import BudgetExhausted, MissingKey
         from forecaster.market_report import run as market_run
         from forecaster.predict import default_date
 
         try:
             path, df = market_run(con, args.date or default_date())
-        except MissingKey as err:
+        except (MissingKey, BudgetExhausted) as err:
             print(err)
             return 1
         print(df.to_string(index=False))

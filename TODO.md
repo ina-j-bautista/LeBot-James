@@ -84,7 +84,23 @@ Claude Code can't submit. Bring the .md into the claude.ai chat that has the For
 
 Phases 1–4, 6, 7, 9, 10 are done. Phases 5 and 8 have code but are blocked on inputs:
 
-1. **Phase 5 live check:** user adds `ODDS_API_KEY` to .env and confirms market keys via docs/odds_api_brief.md. Then run `market --date <date>` on a live slate and decide whether market priors enter the stack (re-run Phase 6 choice with them).
+1. **Phase 5 (reworked 2026-12-08 for the FREE tier, see below):** user still has to create `.env` with `ODDS_API_KEY` for the props half. Then `market --date <date>` on a live slate, check the Coverage table (which books return alternate lines), and the Mendeley Q1 backtest to decide the market blend weight.
+
+## Phase 5: market priors, free-tier plan (2026-12-08)
+
+- **Plan: Odds API free tier only (500 credits/month, no historical). Never assume a paid plan.**
+- Game lines come from nba_api's live Odds endpoint (`odds.nba_live_lines`): free, no key, keyed by NBA game id. It has moneyline ("2way") and spread from 2–3 books (FanDuel, Caliente, Mozzartbet) and **no totals**. It lists today's plus some upcoming games. The Odds API main endpoint (`game_lines`) is a fallback only.
+- Props: `player_points_alternate`, `player_threes_alternate` only (~2 credits/game). No double-double or quarter markets, so the market gives Q1, Q8, Q9, Q10 and Q2/Q7 stay None.
+- De-vig: milestone (alternate) lines get a flat 5% removal (`market.ONE_SIDED_MARGIN`), even when an Under is priced (`# AMBIGUITY:`).
+- Budget guard: every Odds API response's headers go to `data/odds_usage.json` (usage + call log). A credit-costing call is refused **before** any request once usage + its estimated cost would pass 450. The free `/events` call is always allowed and refreshes the reading.
+- First live run (Q1 only, no key yet), 2026-12-08: market vs calibrated model: BOS @ ATL 35 vs 48, SAS @ MEM 25 vs 46 (MEM had 3 Questionable rotation players). These are big gaps, so the market probably carries a lot of Q1 information the model lacks. Measure it before blending.
+- De-vig rule (changed later the same day): two-sided when a book prices both Over and Under on the line; flat 5% only for Over-only lines (`# AMBIGUITY:`).
+- **Q1 vs closing market: `market-q1` -> reports/market_q1.md** (Mendeley CSV in data/external/, ends 2026-03-13; 883 games overlap, 508 with the calibrated stack). Market beats the stack by ~1.3 pts/game (Brier .197 vs .211). A walk-forward blend roughly equals the market alone (6.65 vs 6.83 pts/game on 300 games); the full-sample fit gives the stack ~0 weight once the market is known.
+- Compression: the raw simulator is squeezed toward 50 (std logit .62 vs market .96; calibration slope 1.43 ± .14; logit-on-market slope .58). The calibrated stack is milder (slope 1.14 ± .14, not significant; logit-on-market slope .76). Proposed fix: feed the free market spread into the simulator as the pre-game margin mean, and use the de-vigged moneyline for Q1 when a line exists.
+- **Props live check (2026-12-08, 2 games, 4 credits, 496 left):** events use full team names (both matched). Player names are "First Last" in `outcome.description`; all 32 matched our roster names, including apostrophes and hyphens. **Every alternate line is Over-only** (5 books: betmgm, betonlineag, betrivers, draftkings, fanduel; zero Unders), so the flat 5% path is used every time. Ladders run 0.5–49.5 points and 0.5–8.5 threes, so 29.5/24.5/4.5 always exist.
+- Market vs uncalibrated sim: Q8 65/70 vs 52/54, Q9 83/64 vs 68/56, Q10 68/58 vs 52/52, all above base rates (53/59/~52). Likely inflated: milestone-over vig is probably above 5%, and the independence union adds to it. Treat market Q8–Q10 as uncalibrated until enough logged pulls exist to fit a calibrator.
+- **Progress review (2026-12-08):** interim alone on every question would score ~14.5 pts/game vs 14.6 for the chosen mix. The simulator clearly adds only on Q3 (+0.55) and Q8 (+0.46). The raw sim loses to the base rate on Q2/Q9/Q10. The user is planning model changes after this review: ask what they are before starting.
+- Budget: about 7.2 games/day × 2 credits ≈ 435/month, right at the 450 guard, so there's no room for a second pull per game or for extra markets.
 2. **Phase 8:** get settled results (CSV export, or try the Forecasters Challenge connector's `list_results` — ask the user first), run `import-results`, compare our Brier with the real crowd's per question.
 3. **Phase 11 shadow week:** daily `predict`, then compare against settled results; no new code expected.
 4. **Maintenance:** re-run `backtest` every week or two; watch Q10 (base-rate fallback, borderline) and Q6 (no method wins both seasons).

@@ -60,7 +60,7 @@ Each simulated game produces Q1–Q10 outcomes; probabilities are the means. Exp
 
 Done when: the simulator runs in under ~10 seconds per game and outputs look sensible against base rates.
 
-[~] Phase 5 — Market priors (code + tests done 2026-12-08; needs ODDS_API_KEY in .env for the live check: `python -m forecaster market --date ...`)
+[~] Phase 5 — Market priors (reworked 2026-12-08 for the Odds API FREE tier: Q1 lines free from nba_api live odds and checked live; props need ODDS_API_KEY in .env; Q1 blend weight from the Mendeley closing-odds CSV still to do. Details in TODO.md)
 
 Goal: use sportsbook prices where they exist.
 
