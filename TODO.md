@@ -8,6 +8,15 @@ Read this together with CLAUDE.md and PLAN.md at the start of a session.
 - To pick up new 2026-27 games: `ingest --season 2026-27` (loads only what's new). DuckDB allows one writer: don't run anything else against data/nba.duckdb while it loads.
 - **Regime shift to know about:** Q2 (2+ double-doubles) is ~59% in 2023-25 but ~48% in 2025-27, and Q8 (30+ scorer) fell from 63% to 53%. League totals per game are flat; starters play ~1 min less and teams use more players. Anything fitted on old seasons must not carry their base rates into the present.
 
+## Phase 4: simulator (done 2026-12-08)
+
+- `models/players.py` (roster, p_play, minutes, start prob, shrunk per-minute rates; injury status overrides), `models/simulator.py` (possession-level, vectorized), `models/game.py` (`simulate(con, home, away, date, injuries)`), `models/fit_sim.py`, `evaluate/sim_check.py`.
+- Commands: `fit-sim` (parameters -> models/sim_params.json, fitted on 2023-24/2024-25 only), `simulate --home IND --away MIA --date 2026-12-07 --out "Giannis Antetokounmpo"`, `sim-check` (reports/sim_check.md).
+- Speed: ~2 s per game at 20,000 sims.
+- Fitted structure: no extra efficiency shock needed (possession noise + matchup uncertainty already give the margin sd of 14.6); rubber band 0.0015; team TOV and PF are UNDER-dispersed (var/mean 0.97 and 0.77), modeled as binomial; injury impact 0.21 pts per unit of availability_shift (se 0.11).
+- p_tie3/p_tie2 are pinned at caps (0.57/0.72): effective parameters soaking up end-game tie dynamics, not real shooting rates. Simulated OT 4.3% vs 4.8% actual.
+- sim-check (150 games, 2026-27): beats the base rate on 8/10 questions, +8.4 pts/game summed (interim +9.0). Uncalibrated biases: Q2 predicted 61% vs 47% actual, Q9 65% vs 59% (player-level dispersion fitted in the high-Q2 era). Phase 6 calibrates.
+
 ## Data quirks found in Phase 1 (handled in code)
 
 - **Stale pbp scores:** some non-scoring events (instant replay, end of period) carry an older, lower score, e.g. 0022301202's replay event after Hield's buzzer-beater. `parse_pbp` ignores a lower score on a non-scoring event; made shots and free throws always update it. 17 games were re-parsed; no Q6 label changed.

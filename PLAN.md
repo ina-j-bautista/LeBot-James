@@ -48,7 +48,7 @@ Read CLAUDE.md. In features/, build a function build_features(game_id) that uses
 
 Done when: features exist for every game and the leakage test passes.
 
-[ ] Phase 4 — Player projections + game simulator (start with /plan)
+[x] Phase 4 — Player projections + game simulator (done 2026-12-08: `fit-sim`, `simulate`, `sim-check`; reports/sim_check.md)
 
 Goal: one Monte Carlo engine that outputs all 10 probabilities jointly.
 

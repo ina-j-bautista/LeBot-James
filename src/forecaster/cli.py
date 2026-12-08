@@ -40,6 +40,23 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("backtest-interim", help="walk-forward check of the interim model -> reports/interim_backtest.md")
 
+    fs = sub.add_parser("fit-sim", help="fit the simulator's parameters on older seasons -> models/sim_params.json")
+    fs.add_argument("--seasons", nargs="+", default=["2023-24", "2024-25"])
+    fs.add_argument("--games", type=int, default=250, help="games sampled for the player-level fit")
+
+    sc = sub.add_parser("sim-check", help="simulator vs actual results on past games -> reports/sim_check.md")
+    sc.add_argument("--start", default="2026-11-10")
+    sc.add_argument("--end")
+    sc.add_argument("--games", type=int, default=150)
+    sc.add_argument("--sims", type=int, default=5000)
+
+    sm = sub.add_parser("simulate", help="simulate one matchup and print Q1-Q10")
+    sm.add_argument("--home", required=True, help="tricode or team id")
+    sm.add_argument("--away", required=True)
+    sm.add_argument("--date", required=True, help="US game date YYYY-MM-DD")
+    sm.add_argument("--out", nargs="*", default=[], metavar="PLAYER", help="players ruled out")
+    sm.add_argument("--sims", type=int, default=20000)
+
     br = sub.add_parser("base-rates", help="write reports/base_rates.md (builds labels first)")
     br.add_argument("--team-season", help="season for the team rankings (default: current)")
     return parser
@@ -124,6 +141,34 @@ def main(argv: list[str] | None = None) -> int:
         print(res["full"][["pts_per_game", "t"]].join(res["current"][["pts_per_game", "t"]], rsuffix="_cur")
               .assign(use_model=res["use_model"]).round(2).to_string())
         print(f"wrote {interim_backtest.write_report(res)}")
+        return 0
+    if args.command == "fit-sim":
+        from forecaster.models import fit_sim
+
+        prm, diag = fit_sim.fit(con, tuple(args.seasons), args.games)
+        prm.save()
+        print(prm)
+        print(f"game level: {diag['game']}")
+        print(f"impact: {diag['impact']}")
+        print(f"player level: {diag['player']}")
+        return 0
+    if args.command == "sim-check":
+        from forecaster.evaluate import sim_check
+
+        res = sim_check.run(con, args.start, args.end, args.games, args.sims)
+        print(res["summary"].round(3).to_string())
+        print(f"wrote {sim_check.write_report(res)}")
+        return 0
+    if args.command == "simulate":
+        import time
+
+        from forecaster.models.game import simulate
+
+        t = time.perf_counter()
+        probs = simulate(con, args.home, args.away, args.date, injuries={p: "Out" for p in args.out}, n=args.sims)
+        for q, p in probs.items():
+            print(f"{q.upper():>4} {round(100 * min(max(p, 0.01), 0.99)):>3}")
+        print(f"({time.perf_counter() - t:.1f} s)")
         return 0
     if args.command in ("labels", "base-rates"):
         from forecaster.labels.build import build_labels
