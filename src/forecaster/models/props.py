@@ -124,3 +124,14 @@ def points_detail(props: pd.DataFrame, pp: pd.DataFrame) -> pd.DataFrame:
     out = out.rename(columns={"mu_pts": "mu"})
     return out[["player", "books", "line", "p_over_devig", "mu", "median", "phi", "p30"]].sort_values(
         "p30", ascending=False)
+
+
+def threes_detail(props: pd.DataFrame, pp: pd.DataFrame) -> pd.DataFrame:
+    """Per player with a two-sided threes line: median line over books, mean de-vigged P(Over),
+    the fitted Poisson mean and P(5+ threes). For eyeballing Q9."""
+    thr = two_sided_lines(props, THREES_MARKET)
+    if thr.empty:
+        return pd.DataFrame(columns=["player", "books", "line", "p_over_devig", "lam3", "p5"])
+    g = thr.groupby("player").agg(books=("book", "nunique"), line=("line", "median"), p_over_devig=("p_over", "mean"))
+    out = g.reset_index().merge(pp[["player", "lam3", "p5"]], on="player", how="left")
+    return out[["player", "books", "line", "p_over_devig", "lam3", "p5"]].sort_values("p5", ascending=False)

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import logging
 
 from forecaster import __version__
@@ -134,6 +135,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
+    for stream in (sys.stdout, sys.stderr):     # Windows consoles default to cp1252 (Nurkić crashed it)
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S")
     from forecaster.ingest.db import connect
 
@@ -188,7 +192,7 @@ def main(argv: list[str] | None = None) -> int:
             if pred.empty:
                 print("no predictions")
                 return 0
-            print("LEBOT (bot entry, model v2, Q8 = mean(model, props))")
+            print("LEBOT (bot entry, model v2, Q8/Q9 = mean(model, props))")
             print(pred.pivot(index="game", columns="question", values="probability")[qcols].to_string())
             print("\nINA (hand entry, bold-selective)")
             print(pred.pivot(index="game", columns="question", values="ina")[qcols].to_string())
@@ -210,6 +214,13 @@ def main(argv: list[str] | None = None) -> int:
                     t[c] = (100 * t[c]).round(1)
                 print(f"\nPOINTS PROPS, {pick} (line = median over books; mu/median = fitted NB; p30 = P(30+) in %)")
                 print(t.round(2).to_string(index=False))
+                t3 = res.get("threes_detail")
+                t3 = t3[t3["game"] == pick].drop(columns="game").copy() if t3 is not None else None
+                if t3 is not None and len(t3):
+                    for c in ("p_over_devig", "p5"):
+                        t3[c] = (100 * t3[c]).round(1)
+                    print(f"\nTHREES PROPS, {pick} (line = median over books; lam3 = fitted Poisson mean; p5 = P(5+) in %)")
+                    print(t3.round(2).to_string(index=False))
             un = res["unsettled"]
             if un is None and res["repriced"]:
                 print("\nINJURY REPORT UNAVAILABLE: check it by hand")

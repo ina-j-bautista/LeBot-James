@@ -3,8 +3,9 @@
 predict:        schedule + free lines (moneyline/spread) + daily total + props + injury report
                 -> v2 models -> calibration slope -> reports/predictions_<date>.md/.csv
 Two entries (user decision 2026-12-10):
-  LeBot (bot)  honest v2 output; Q8 = mean(model, standard-props estimate) when props exist
-               (until a props calibrator exists), else the model alone.
+  LeBot (bot)  honest v2 output; Q8 and Q9 = mean(model, standard-props estimate) when props exist
+               (until a props calibrator exists), else the model alone. Q8 from player_points
+               (NB), Q9 from player_threes (Poisson): user decisions 2026-12-10 and 2026-12-12.
   Ina (hand)   bold-selective: 1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q5/Q7,
                LeBot's value on Q2/Q8/Q9, current-season base rate on Q6/Q10.
   hedged       old hand entry (keep 50% of LeBot's distance from the base rate): CSV only, for Phase 8.
@@ -39,6 +40,7 @@ log = logging.getLogger(__name__)
 QS = interim.QS
 LATE_MIN_CHANGE = 3
 PROP_QS = {"q8", "q9", "q10"}
+BLEND_QS = {"Q8", "Q9"}                       # LeBot = mean(model, props) when props exist
 BOLD_QS = {"q1", "q3", "q4", "q5", "q7"}      # Ina: pushed away from 50
 BASE_QS = {"q6", "q10"}                       # Ina: current-season base rate (others: LeBot)
 DEFAULT_HEDGE = 0.5
@@ -46,8 +48,8 @@ ENTRIES = {"probability": "LeBot", "ina": "Ina"}
 MANILA = "Asia/Manila"
 
 
-def q8_blend(p_model: float, p_props) -> float:
-    """LeBot Q8: average of the model and the standard-props estimate; the model alone without props."""
+def props_blend(p_model: float, p_props) -> float:
+    """LeBot Q8/Q9: average of the model and the standard-props estimate; the model alone without props."""
     return p_model if p_props is None or pd.isna(p_props) else 0.5 * (p_model + float(p_props))
 
 
@@ -70,8 +72,8 @@ def add_entries(pred: pd.DataFrame, hedge_keep: float | None = None) -> pd.DataF
     pm = pd.to_numeric(out["p_model"], errors="coerce") if "p_model" in out else pd.Series(np.nan, index=out.index)
     pm = pm.fillna(out["probability"] / 100)
     props = pd.to_numeric(out.get("mkt_props"), errors="coerce") if "mkt_props" in out else pd.Series(np.nan, index=out.index)
-    is_q8 = out["question"].str.upper() == "Q8"
-    p_lebot = [q8_blend(m, pr) if q8 else m for m, pr, q8 in zip(pm, props, is_q8)]
+    is_blend = out["question"].str.upper().isin(BLEND_QS)
+    p_lebot = [props_blend(m, pr) if b else m for m, pr, b in zip(pm, props, is_blend)]
     out["p_model"] = pm.round(4)
     out["p_lebot"] = np.round(p_lebot, 4)
     out["probability"] = [int(interim.to_submission(p)) for p in p_lebot]
@@ -79,8 +81,8 @@ def add_entries(pred: pd.DataFrame, hedge_keep: float | None = None) -> pd.DataF
     out["hedged"] = [int(interim.to_submission(b + keep * (p - b))) for p, b in zip(p_lebot, out["base_rate"])]
     out["bold"] = [int(v2.to_bold_int(p)) for p in p_lebot]
     if "method" in out:
-        out["method"] = [m if not (q8 and pd.notna(pr)) or str(m).endswith("+props") else f"{m}+props"
-                         for m, pr, q8 in zip(out["method"], props, is_q8)]
+        out["method"] = [m if not (b and pd.notna(pr)) or str(m).endswith("+props") else f"{m}+props"
+                         for m, pr, b in zip(out["method"], props, is_blend)]
     return out
 
 
@@ -226,7 +228,7 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
              f"{report_ts if report_ts else 'UNAVAILABLE (check injuries by hand)'} ET. Model v2 tuned "
              f"{meta.get('tuned_at', '?')} on {', '.join(meta.get('tune_seasons', []))} (reports/backtest_v2.md). "
              "Q1 = market moneyline when posted; Q10 (and Q6 without a line) = current-season base rate; "
-             "Q8 = mean(model, standard props) when props exist. Games that had tipped were not re-priced.", ""]
+             "Q8/Q9 = mean(model, standard props) when props exist. Games that had tipped were not re-priced.", ""]
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
     lines += ["## LeBot (bot entry: honest v2, submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), "",
               "## Ina (hand entry: bold-selective)", "",
@@ -262,8 +264,8 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
         t = t.rename(columns={"probability": "LeBot", "ina": "Ina", "p_model": "model"})
         priced = f", priced {first['priced_at']}" if pd.notna(first.get("priced_at")) else ""
         lines += [f"## {game}, tip {first['tip_utc']} ({manila_time(first['tip_utc'])} Manila){note}{priced}", "",
-                  f"Market: {', '.join(mk) if mk else 'no line'}. model = v2 before the Q8 props blend; "
-                  "mkt_props = standard props via NB/Poisson (used for Q8 only); alt_check = alternate lines.", "",
+                  f"Market: {', '.join(mk) if mk else 'no line'}. model = v2 before the Q8/Q9 props blend; "
+                  "mkt_props = standard props via NB/Poisson (used for Q8/Q9; Q10 shown only); alt_check = alternate lines.", "",
                   md_table(t, fmt="{:.1f}"), ""]
     return "\n".join(lines)
 
@@ -334,14 +336,17 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
         unsettled = unsettled_players(flags) if use_injuries and report_ts else None
         detail = [d.assign(game=f"{g['away_tricode']} @ {g['home_tricode']}")
                   for _, g in upcoming.iterrows() if (d := snap.get(g["game_id"], {}).get("props_detail")) is not None]
+        detail3 = [d.assign(game=f"{g['away_tricode']} @ {g['home_tricode']}")
+                   for _, g in upcoming.iterrows() if (d := snap.get(g["game_id"], {}).get("threes_detail")) is not None]
     else:
         notes.append("nothing to price: every selected game has tipped (no credits spent, nothing overwritten)")
-        detail = []
+        detail, detail3 = [], []
 
     repriced = set(upcoming["game_id"])
     pred = add_entries(merge_kept(existing, new, repriced), hedge_keep)
     res = {"pred": pred, "unsettled": unsettled, "notes": notes, "repriced": repriced,
            "props_detail": pd.concat(detail, ignore_index=True) if detail else None,
+           "threes_detail": pd.concat(detail3, ignore_index=True) if detail3 else None,
            "q8_check": q8_check(train, str(upcoming["season"].iloc[0])) if train is not None else None}
     if not repriced:
         res.update({"md": out_dir / f"predictions_{game_date}.md", "changes": pd.DataFrame(), "had_previous": prev is not None})
@@ -354,6 +359,8 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
     pred.to_csv(csv_path, index=False)
     if res["props_detail"] is not None:
         res["props_detail"].to_csv(out_dir / f"props_{game_date}.csv", index=False)
+    if res["threes_detail"] is not None:
+        res["threes_detail"].to_csv(out_dir / f"threes_{game_date}.csv", index=False)
     if unsettled is not None:
         un_path = out_dir / f"unsettled_{game_date}.csv"
         old_un = _read_csv(un_path)
