@@ -84,13 +84,14 @@ def test_use_model_rule_needs_both_windows():
     assert use_model_rule(full, cur).tolist() == [True, False, False]
 
 
-def test_parse_scoreboard_keeps_regular_season_only():
+def test_parse_scoreboard_keeps_regular_season_and_cup_final():
     def game(gid, home, away):
         return {"gameId": gid, "gameStatus": 1, "gameTimeUTC": "2026-12-08T00:00:00Z", "isNeutral": False,
                 "homeTeam": {"teamId": home, "teamTricode": "IND"}, "awayTeam": {"teamId": away, "teamTricode": "MIA"}}
     data = {"scoreboard": {"games": [game("0022601212", 1610612754, 1610612748),
-                                     game("0012600001", 1, 2)]}}  # preseason id is dropped
+                                     game("0012600001", 1, 2),     # preseason id is dropped
+                                     game("0062600001", 3, 4)]}}   # NBA Cup championship is kept
     df = parse_scoreboard(data, "2026-12-07")
-    assert df["game_id"].tolist() == ["0022601212"]
+    assert df["game_id"].tolist() == ["0022601212", "0062600001"]
     row = df.iloc[0]
     assert (row["season"], row["home_team_id"], row["status"]) == ("2026-27", 1610612754, "scheduled")

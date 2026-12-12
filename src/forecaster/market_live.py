@@ -55,6 +55,22 @@ def alt_cross_check(alt: pd.DataFrame, p_home: float | None, sides: dict[str, st
             "q10": market.q10_loser_25(p_home, h, a)}
 
 
+def _row(upcoming: pd.DataFrame, gid: str) -> pd.Series:
+    return upcoming.loc[upcoming["game_id"] == gid].iloc[0]
+
+
+def cached_h2h(client, game_date: str, event_id: str, home: str, away: str) -> float | None:
+    """No-vig home win probability from an Odds API h2h pull ALREADY on disk; never spends credits.
+
+    For games the free NBA feed doesn't list (e.g. the NBA Cup final). The paid pull is made by hand:
+    client.event_odds(game_date, event_id, ("h2h",)) = 1 credit."""
+    try:
+        ev = client.event_odds(game_date, event_id, ("h2h",), refresh=False, cached_only=True)
+    except odds.NotCached:
+        return None
+    return market.q1_home_win(odds.outcomes_frame(ev), home, away)
+
+
 def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClient | None = None,
              cached_only: bool = False, alt_check: bool = False, with_props: bool = True
              ) -> tuple[dict[str, dict], list[str]]:
@@ -89,6 +105,14 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
     except Exception as err:
         notes.append(f"Odds API events unavailable: {err}")
         return out, notes
+
+    for gid, eid in ev_of.items():
+        if out[gid]["p_home"] is None:
+            p = cached_h2h(client, game_date, eid, full[int(_row(upcoming, gid)["home_team_id"])],
+                           full[int(_row(upcoming, gid)["away_team_id"])])
+            if p is not None:
+                out[gid]["p_home"] = p
+                notes.append(f"{gid}: moneyline from a cached Odds API h2h pull (not in the free feed)")
 
     try:
         by_event = {e["id"]: odds.outcomes_frame(e) for e in client.daily_totals(game_date, cached_only, PAID_MAX_AGE_HOURS)}

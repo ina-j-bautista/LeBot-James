@@ -214,3 +214,26 @@ def test_daily_paid_pull_is_cached_late_runs_never_spend_and_stale_copies_refres
     assert len(s.calls) == 1
     c.daily_totals("2026-12-08", max_age_hours=6)               # main run: 7 h old -> re-pulled
     assert len(s.calls) == 2
+
+
+def test_cached_h2h_reads_only_the_cache():
+    from forecaster import market_live
+    from forecaster.ingest import odds
+
+    class Client:
+        def __init__(self, ev):
+            self.ev, self.calls = ev, []
+
+        def event_odds(self, day, eid, markets, refresh=True, cached_only=False, max_age_hours=None):
+            self.calls.append((markets, refresh, cached_only))
+            if self.ev is None:
+                raise odds.NotCached("x")
+            return self.ev
+
+    ev = {"bookmakers": [{"key": "b", "markets": [{"key": "h2h", "outcomes": [
+        {"name": "Boston Celtics", "price": 1.80}, {"name": "San Antonio Spurs", "price": 2.10}]}]}]}
+    c = Client(ev)
+    p = market_live.cached_h2h(c, "2026-12-11", "e", "Boston Celtics", "San Antonio Spurs")
+    assert abs(p - (1 / 1.8) / (1 / 1.8 + 1 / 2.1)) < 1e-9
+    assert c.calls == [(("h2h",), False, True)]           # never a paid refresh
+    assert market_live.cached_h2h(Client(None), "2026-12-11", "e", "Boston Celtics", "San Antonio Spurs") is None

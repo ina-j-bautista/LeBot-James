@@ -1,0 +1,11 @@
+game_id,game,tip_utc,status,neutral,question,question_text,probability,p_model,method,priced_at,interim,base_rate,mkt_p_home,mkt_spread,mkt_total,mkt_props,alt_check,p_lebot,ina,hedged,bold
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q1,Will the home team win?,44,0.4392,market,08:31,0.4882,0.5208,0.4391813901021787,,213.75,,,0.4392,42,48,42
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q2,Will 2+ players record a double-double?,50,0.4982,stack,08:31,0.4063,0.4792,0.4391813901021787,,213.75,,,0.4982,50,49,50
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q3,Will the home bench outscore the away bench?,76,0.7589,stack,08:31,0.7073,0.4964,0.4391813901021787,,213.75,,,0.7589,83,63,83
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q4,Will the home team commit more turnovers?,46,0.4618,interim,08:31,0.4618,0.4662,0.4391813901021787,,213.75,,,0.4618,45,46,45
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q5,Will the home team commit more team fouls?,61,0.6137,interim,08:31,0.6137,0.4505,0.4391813901021787,,213.75,,,0.6137,66,53,66
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q6,Will both teams lead at some point in the 4th quarter?,35,0.3536,mkt,08:31,0.346,0.2952,0.4391813901021787,,213.75,,,0.3536,30,32,30
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q7,Will both teams score 25+ in the 1st quarter?,30,0.3043,interim_total,08:31,0.4211,0.5417,0.4391813901021787,,213.75,,,0.3043,24,42,24
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q8,Will any player score 30+?,64,0.5561,stack+props,08:31,0.5336,0.5372,0.4391813901021787,,213.75,0.7251,,0.6406,64,59,69
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q9,Will any player make 5+ threes?,67,0.6691,interim,08:31,0.6691,0.5976,0.4391813901021787,,213.75,0.5755,,0.6691,67,63,73
+0062600001,SAS @ BOS,2026-12-12T01:00:00Z,scheduled,True,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,08:31,0.463,0.5142,0.4391813901021787,,213.75,0.7281,,0.5142,51,51,52

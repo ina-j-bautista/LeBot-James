@@ -10,6 +10,9 @@ from forecaster.ingest.games import API_TIMEOUT, current_season
 from forecaster.ingest.http import fetch_cached
 
 STATUS = {1: "scheduled", 2: "live", 3: "final"}
+# Regular season (002) plus the NBA Cup championship (006): the contest asks about the Cup final too.
+# It is not loaded by ingest (not a regular-season game), so it never enters training data.
+CONTEST_PREFIXES = ("002", "006")
 
 
 def fetch_scoreboard(game_date: str) -> dict:
@@ -25,11 +28,11 @@ def fetch_scoreboard(game_date: str) -> dict:
 
 
 def parse_scoreboard(data: dict, game_date: str) -> pd.DataFrame:
-    """Regular-season games only (game ids starting 002). One row per game."""
+    """Contest games: regular season (002) and the NBA Cup championship (006). One row per game."""
     season = current_season(dt.date.fromisoformat(game_date))
     rows = []
     for g in data["scoreboard"]["games"]:
-        if not g["gameId"].startswith("002"):
+        if not g["gameId"].startswith(CONTEST_PREFIXES):
             continue
         rows.append({
             "game_id": g["gameId"], "game_date": game_date, "season": season,

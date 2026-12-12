@@ -11,6 +11,12 @@ Read this together with CLAUDE.md and PLAN.md at the start of a session.
 - **Daily ingest note:** `ingest` skips the last day on purpose (box-score corrections), so yesterday's games load the day after.
 - **Next work:** Phase 8 import; Q3 injury-adjusted bench; Q4/Q5 referee foul rates (need a source for the ~9 am ET crew assignments) + rest/b2b; props log table + calibrator after ~3 weeks; budget (~462/month vs the 450 guard).
 
+## Q7 diagnosis (2026-12-12) — revisit after ~150 logged market totals
+
+- Dec 10 slate Q7 lost −44.7 (13 games). Not stale form (only the 2 Dec 8 games were missing; none of those teams played) and not the proxy (all 13 used the real market total). The market total (avg 224.0 vs proxy 227.4) lowered Q7 ~3.7 pts on average, and it was the better totals estimate (actual 224.3; MAE 12.7 vs proxy 13.9). The loss is mostly Q1 variance on 3 games.
+- Backtested, none adopted: proxy instead of market (15 logged games, Brier diff +0.004, 90% CI ±0.04: noise), market/proxy blends, Q7 without the total, shrink toward base rate (worse every season), structural bivariate-normal Q1 model (+0.46 vs current +0.62 pts/game walk-forward 2024-27).
+- **Open question:** how much weight the market total should get vs the proxy in `exp_total` (Q7 logistic was fitted on the proxy only; market deviations run ~2x the proxy's training sd, so the linear extrapolation is untested). `market_lines` logs every pre-tip total. **When ~150 labeled games have a logged total (~early Jan 2027):** fit exp_total = proxy + λ(mkt − proxy) (or refit Q7 on the market total directly) and re-run the proxy-vs-market Brier test before changing anything.
+
 ## Model v2 (2026-12-08, late) — market-informed, now the `predict` default
 
 - `closing-lines` loads Mendeley into `closing_lines` (3,435/3,447 matched; moneyline only, ends 2026-03-13). Live pulls go to `market_lines` (training data for later).
