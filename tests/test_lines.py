@@ -27,3 +27,8 @@ def test_log_pull_is_idempotent_per_timestamp(tmp_path):
     n = lines.log_pull(con, [{"game_id": "g", "p_home": 0.5, "home_spread": None, "total": 220.0}])
     assert n == 1 and con.execute("SELECT count(*) FROM market_lines").fetchone()[0] == 1
     con.close()
+
+
+def test_log_pull_with_no_lines_is_a_no_op(tmp_path):
+    con = connect(tmp_path / "t.duckdb")
+    assert lines.log_pull(con, []) == 0

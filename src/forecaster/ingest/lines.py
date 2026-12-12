@@ -63,6 +63,8 @@ def load_closing(con, path=None) -> dict:
 def log_pull(con, rows: list[dict]) -> int:
     """rows: game_id, p_home, home_spread, total, pre_tip, source. pulled_at = now (UTC)."""
     ensure(con)
+    if not rows:                # nothing posted yet (e.g. a slate priced a day early): nothing to log
+        return 0
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
     con.executemany("INSERT OR REPLACE INTO market_lines VALUES (?, ?, ?, ?, ?, ?, ?)",
                     [[r["game_id"], now, r.get("p_home"), r.get("home_spread"), r.get("total"),

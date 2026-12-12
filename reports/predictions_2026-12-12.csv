@@ -1,81 +1,81 @@
 game_id,game,tip_utc,status,neutral,question,question_text,probability,p_model,method,priced_at,interim,base_rate,mkt_p_home,mkt_spread,mkt_total,mkt_props,alt_check,p_lebot,ina,hedged,bold
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q1,Will the home team win?,75,0.752,market,23:16,0.8391,0.5208,0.7519531249999999,-8.25,226.5,,,0.752,83,64,83
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,47,0.4703,stack,23:16,0.4572,0.4792,0.7519531249999999,-8.25,226.5,,,0.4703,47,47,46
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,76,0.7561,stack,23:16,0.7366,0.4964,0.7519531249999999,-8.25,226.5,,,0.7561,83,63,83
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,33,0.3296,interim,23:16,0.3296,0.4662,0.7519531249999999,-8.25,226.5,,,0.3296,27,40,27
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,48,0.4771,interim,23:16,0.4771,0.4505,0.7519531249999999,-8.25,226.5,,,0.4771,47,46,47
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,29,0.2854,mkt,23:16,0.2408,0.2952,0.7519531249999999,-8.25,226.5,,,0.2854,30,29,22
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,47,0.4688,interim_total,23:16,0.4643,0.5417,0.7519531249999999,-8.25,226.5,,,0.4688,46,51,46
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q8,Will any player score 30+?,33,0.3398,stack+props,23:16,0.3705,0.5372,0.7519531249999999,-8.25,226.5,0.3271,,0.3335,33,44,27
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,67,0.6703,interim,23:16,0.6703,0.5976,0.7519531249999999,-8.25,226.5,0.4555,,0.6703,67,63,73
-0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.3361,0.5142,0.7519531249999999,-8.25,226.5,0.4169,,0.5142,51,51,52
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q1,Will the home team win?,50,0.4961,market,23:16,0.6041,0.5208,0.4960835509138382,0.25,217.0,,,0.4961,49,51,49
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,61,0.6058,stack,23:16,0.5922,0.4792,0.4960835509138382,0.25,217.0,,,0.6058,61,54,65
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,41,0.4097,stack,23:16,0.3537,0.4964,0.4960835509138382,0.25,217.0,,,0.4097,37,45,37
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,38,0.3802,interim,23:16,0.3802,0.4662,0.4960835509138382,0.25,217.0,,,0.3802,34,42,34
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,47,0.4658,interim,23:16,0.4658,0.4505,0.4960835509138382,0.25,217.0,,,0.4658,45,46,45
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,38,0.3831,mkt,23:16,0.3467,0.2952,0.4960835509138382,0.25,217.0,,,0.3831,30,34,34
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,33,0.3288,interim_total,23:16,0.407,0.5417,0.4960835509138382,0.25,217.0,,,0.3288,27,44,27
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,46,0.3959,stack+props,23:16,0.4924,0.5372,0.4960835509138382,0.25,217.0,0.5248,,0.4604,46,50,44
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,62,0.6184,interim,23:16,0.6184,0.5976,0.4960835509138382,0.25,217.0,0.564,,0.6184,62,61,66
-0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.5565,0.5142,0.4960835509138382,0.25,217.0,0.6125,,0.5142,51,51,52
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q1,Will the home team win?,58,0.5765,market,23:16,0.582,0.5208,0.5765306122448979,-2.5,213.5,,,0.5765,61,55,61
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,41,0.4125,stack,23:16,0.4519,0.4792,0.5765306122448979,-2.5,213.5,,,0.4125,41,45,38
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,43,0.4321,stack,23:16,0.3964,0.4964,0.5765306122448979,-2.5,213.5,,,0.4321,41,46,41
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,29,0.2897,interim,23:16,0.2897,0.4662,0.5765306122448979,-2.5,213.5,,,0.2897,22,38,22
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,33,0.332,interim,23:16,0.332,0.4505,0.5765306122448979,-2.5,213.5,,,0.332,27,39,27
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,35,0.3533,mkt,23:16,0.3417,0.2952,0.5765306122448979,-2.5,213.5,,,0.3533,30,32,30
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,31,0.3128,interim_total,23:16,0.4302,0.5417,0.5765306122448979,-2.5,213.5,,,0.3128,25,43,25
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q8,Will any player score 30+?,49,0.4427,stack+props,23:16,0.5016,0.5372,0.5765306122448979,-2.5,213.5,0.5383,,0.4905,49,51,49
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,61,0.6128,interim,23:16,0.6128,0.5976,0.5765306122448979,-2.5,213.5,0.489,,0.6128,61,61,66
-0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.5026,0.5142,0.5765306122448979,-2.5,213.5,0.6185,,0.5142,51,51,52
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q1,Will the home team win?,57,0.5692,market,23:16,0.48,0.5208,0.5692307692307692,-2.25,233.0,,,0.5692,60,55,60
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,28,0.2824,stack,23:16,0.2854,0.4792,0.5692307692307692,-2.25,233.0,,,0.2824,28,38,21
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,34,0.3399,stack,23:16,0.3056,0.4964,0.5692307692307692,-2.25,233.0,,,0.3399,28,42,28
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,45,0.4473,interim,23:16,0.4473,0.4662,0.5692307692307692,-2.25,233.0,,,0.4473,43,46,43
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,53,0.5291,interim,23:16,0.5291,0.4505,0.5692307692307692,-2.25,233.0,,,0.5291,54,49,54
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,36,0.3563,mkt,23:16,0.3336,0.2952,0.5692307692307692,-2.25,233.0,,,0.3563,30,33,30
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,55,0.5542,interim_total,23:16,0.4916,0.5417,0.5692307692307692,-2.25,233.0,,,0.5542,58,55,58
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q8,Will any player score 30+?,51,0.4501,stack+props,23:16,0.5009,0.5372,0.5692307692307692,-2.25,233.0,0.5674,,0.5088,51,52,51
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,70,0.6982,interim,23:16,0.6982,0.5976,0.5692307692307692,-2.25,233.0,0.6866,,0.6982,70,65,76
-0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.511,0.5142,0.5692307692307692,-2.25,233.0,0.6511,,0.5142,51,51,52
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q1,Will the home team win?,55,0.5492,market,23:16,0.5817,0.5208,0.5492227979274612,-2.25,223.5,,,0.5492,57,54,57
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,71,0.7074,stack,23:16,0.6706,0.4792,0.5492227979274612,-2.25,223.5,,,0.7074,71,59,77
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,59,0.5927,stack,23:16,0.5238,0.4964,0.5492227979274612,-2.25,223.5,,,0.5927,63,54,63
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,33,0.3301,interim,23:16,0.3301,0.4662,0.5492227979274612,-2.25,223.5,,,0.3301,27,40,27
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,20,0.2012,interim,23:16,0.2012,0.4505,0.5492227979274612,-2.25,223.5,,,0.2012,13,33,13
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,36,0.3645,mkt,23:16,0.3475,0.2952,0.5492227979274612,-2.25,223.5,,,0.3645,30,33,31
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,48,0.4751,interim_total,23:16,0.5305,0.5417,0.5492227979274612,-2.25,223.5,,,0.4751,47,51,47
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q8,Will any player score 30+?,63,0.5795,stack+props,23:16,0.5465,0.5372,0.5492227979274612,-2.25,223.5,0.683,,0.6313,63,58,68
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,64,0.6433,interim,23:16,0.6433,0.5976,0.5492227979274612,-2.25,223.5,0.5556,,0.6433,64,62,70
-0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.5802,0.5142,0.5492227979274612,-2.25,223.5,0.7586,,0.5142,51,51,52
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q1,Will the home team win?,46,0.4597,market,23:16,0.3141,0.5208,0.4597402597402597,1.5,216.0,,,0.4597,44,49,44
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,30,0.2997,stack,23:16,0.2817,0.4792,0.4597402597402597,1.5,216.0,,,0.2997,30,39,23
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,45,0.4478,stack,23:16,0.5109,0.4964,0.4597402597402597,1.5,216.0,,,0.4478,43,47,43
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,43,0.4324,interim,23:16,0.4324,0.4662,0.4597402597402597,1.5,216.0,,,0.4324,41,45,41
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,57,0.5665,interim,23:16,0.5665,0.4505,0.4597402597402597,1.5,216.0,,,0.5665,59,51,59
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,36,0.3641,mkt,23:16,0.281,0.2952,0.4597402597402597,1.5,216.0,,,0.3641,30,33,31
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,38,0.3823,interim_total,23:16,0.4968,0.5417,0.4597402597402597,1.5,216.0,,,0.3823,34,46,34
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q8,Will any player score 30+?,50,0.5314,stack+props,23:16,0.5543,0.5372,0.4597402597402597,1.5,216.0,0.4759,,0.5036,50,52,51
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,54,0.5439,interim,23:16,0.5439,0.5976,0.4597402597402597,1.5,216.0,0.415,,0.5439,54,57,56
-0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.4864,0.5142,0.4597402597402597,1.5,216.0,0.5361,,0.5142,51,51,52
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q1,Will the home team win?,34,0.3443,market,23:16,0.5305,0.5208,0.34433962264150947,4.75,235.5,,,0.3443,29,43,29
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,49,0.4948,stack,23:16,0.4992,0.4792,0.34433962264150947,4.75,235.5,,,0.4948,49,49,49
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,62,0.6164,stack,23:16,0.6458,0.4964,0.34433962264150947,4.75,235.5,,,0.6164,66,56,66
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,69,0.6861,interim,23:16,0.6861,0.4662,0.34433962264150947,4.75,235.5,,,0.6861,75,58,75
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,57,0.5709,interim,23:16,0.5709,0.4505,0.34433962264150947,4.75,235.5,,,0.5709,60,51,60
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,0.307,mkt,23:16,0.3345,0.2952,0.34433962264150947,4.75,235.5,,,0.307,30,30,24
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,61,0.606,interim_total,23:16,0.5237,0.5417,0.34433962264150947,4.75,235.5,,,0.606,65,57,65
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q8,Will any player score 30+?,57,0.5045,stack+props,23:16,0.5035,0.5372,0.34433962264150947,4.75,235.5,0.6286,,0.5666,57,55,59
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,54,0.5407,interim,23:16,0.5407,0.5976,0.34433962264150947,4.75,235.5,0.4975,,0.5407,54,57,56
-0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.5013,0.5142,0.34433962264150947,4.75,235.5,0.4929,,0.5142,51,51,52
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q1,Will the home team win?,52,0.517,market,23:16,0.5491,0.5208,0.5169712793733681,-1.75,226.0,,,0.517,52,52,52
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,65,0.6505,stack,23:16,0.5435,0.4792,0.5169712793733681,-1.75,226.0,,,0.6505,65,56,70
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,52,0.517,stack,23:16,0.4722,0.4964,0.5169712793733681,-1.75,226.0,,,0.517,52,51,52
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,65,0.6489,interim,23:16,0.6489,0.4662,0.5169712793733681,-1.75,226.0,,,0.6489,70,56,70
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,32,0.3189,interim,23:16,0.3189,0.4505,0.5169712793733681,-1.75,226.0,,,0.3189,26,38,26
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,38,0.378,mkt,23:16,0.3391,0.2952,0.5169712793733681,-1.75,226.0,,,0.378,30,34,33
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,52,0.5189,interim_total,23:16,0.5464,0.5417,0.5169712793733681,-1.75,226.0,,,0.5189,53,53,53
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q8,Will any player score 30+?,52,0.5034,stack+props,23:16,0.4611,0.5372,0.5169712793733681,-1.75,226.0,0.5386,,0.521,52,53,53
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,63,0.6305,interim,23:16,0.6305,0.5976,0.5169712793733681,-1.75,226.0,0.5408,,0.6305,63,61,68
-0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:16,0.5402,0.5142,0.5169712793733681,-1.75,226.0,0.6477,,0.5142,51,51,52
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q1,Will the home team win?,75,0.748,market,23:22,0.8391,0.5208,0.7480314960629921,-8.25,226.5,,,0.748,82,63,82
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,47,0.4703,stack,23:22,0.4572,0.4792,0.7480314960629921,-8.25,226.5,,,0.4703,47,47,46
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,76,0.7561,stack,23:22,0.7366,0.4964,0.7480314960629921,-8.25,226.5,,,0.7561,83,63,83
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,33,0.3296,interim,23:22,0.3296,0.4662,0.7480314960629921,-8.25,226.5,,,0.3296,27,40,27
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,48,0.4771,interim,23:22,0.4771,0.4505,0.7480314960629921,-8.25,226.5,,,0.4771,47,46,47
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,29,0.2869,mkt,23:22,0.2408,0.2952,0.7480314960629921,-8.25,226.5,,,0.2869,30,29,22
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,47,0.4688,interim_total,23:22,0.4643,0.5417,0.7480314960629921,-8.25,226.5,,,0.4688,46,51,46
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q8,Will any player score 30+?,33,0.3398,stack+props,23:22,0.3705,0.5372,0.7480314960629921,-8.25,226.5,0.3271,,0.3335,33,44,27
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,56,0.6703,interim+props,23:22,0.6703,0.5976,0.7480314960629921,-8.25,226.5,0.4555,,0.5629,56,58,59
+0022600341,MIL @ MEM,2026-12-12T22:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.3361,0.5142,0.7480314960629921,-8.25,226.5,0.4167,,0.5142,51,51,52
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q1,Will the home team win?,50,0.4961,market,23:22,0.6041,0.5208,0.4960835509138382,0.25,217.0,,,0.4961,49,51,49
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,61,0.6058,stack,23:22,0.5922,0.4792,0.4960835509138382,0.25,217.0,,,0.6058,61,54,65
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,41,0.4097,stack,23:22,0.3537,0.4964,0.4960835509138382,0.25,217.0,,,0.4097,37,45,37
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,38,0.3802,interim,23:22,0.3802,0.4662,0.4960835509138382,0.25,217.0,,,0.3802,34,42,34
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,47,0.4658,interim,23:22,0.4658,0.4505,0.4960835509138382,0.25,217.0,,,0.4658,45,46,45
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,38,0.3831,mkt,23:22,0.3467,0.2952,0.4960835509138382,0.25,217.0,,,0.3831,30,34,34
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,33,0.3288,interim_total,23:22,0.407,0.5417,0.4960835509138382,0.25,217.0,,,0.3288,27,44,27
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,46,0.3959,stack+props,23:22,0.4924,0.5372,0.4960835509138382,0.25,217.0,0.5248,,0.4604,46,50,44
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,59,0.6184,interim+props,23:22,0.6184,0.5976,0.4960835509138382,0.25,217.0,0.564,,0.5912,59,59,63
+0022600342,CHA @ WAS,2026-12-13T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.5565,0.5142,0.4960835509138382,0.25,217.0,0.6125,,0.5142,51,51,52
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q1,Will the home team win?,58,0.5765,market,23:22,0.582,0.5208,0.5765306122448979,-2.5,213.5,,,0.5765,61,55,61
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,41,0.4125,stack,23:22,0.4519,0.4792,0.5765306122448979,-2.5,213.5,,,0.4125,41,45,38
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,43,0.4321,stack,23:22,0.3964,0.4964,0.5765306122448979,-2.5,213.5,,,0.4321,41,46,41
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,29,0.2897,interim,23:22,0.2897,0.4662,0.5765306122448979,-2.5,213.5,,,0.2897,22,38,22
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,33,0.332,interim,23:22,0.332,0.4505,0.5765306122448979,-2.5,213.5,,,0.332,27,39,27
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,35,0.3533,mkt,23:22,0.3417,0.2952,0.5765306122448979,-2.5,213.5,,,0.3533,30,32,30
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,31,0.3128,interim_total,23:22,0.4302,0.5417,0.5765306122448979,-2.5,213.5,,,0.3128,25,43,25
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q8,Will any player score 30+?,49,0.4427,stack+props,23:22,0.5016,0.5372,0.5765306122448979,-2.5,213.5,0.5383,,0.4905,49,51,49
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,55,0.6128,interim+props,23:22,0.6128,0.5976,0.5765306122448979,-2.5,213.5,0.489,,0.5509,55,57,57
+0022600343,ORL @ PHI,2026-12-13T00:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.5026,0.5142,0.5765306122448979,-2.5,213.5,0.6185,,0.5142,51,51,52
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q1,Will the home team win?,57,0.5692,market,23:22,0.48,0.5208,0.5692307692307692,-2.25,233.0,,,0.5692,60,55,60
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,28,0.2824,stack,23:22,0.2854,0.4792,0.5692307692307692,-2.25,233.0,,,0.2824,28,38,21
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,34,0.3399,stack,23:22,0.3056,0.4964,0.5692307692307692,-2.25,233.0,,,0.3399,28,42,28
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,45,0.4473,interim,23:22,0.4473,0.4662,0.5692307692307692,-2.25,233.0,,,0.4473,43,46,43
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,53,0.5291,interim,23:22,0.5291,0.4505,0.5692307692307692,-2.25,233.0,,,0.5291,54,49,54
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,36,0.3563,mkt,23:22,0.3336,0.2952,0.5692307692307692,-2.25,233.0,,,0.3563,30,33,30
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,55,0.5542,interim_total,23:22,0.4916,0.5417,0.5692307692307692,-2.25,233.0,,,0.5542,58,55,58
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q8,Will any player score 30+?,51,0.4501,stack+props,23:22,0.5009,0.5372,0.5692307692307692,-2.25,233.0,0.5674,,0.5088,51,52,51
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,69,0.6982,interim+props,23:22,0.6982,0.5976,0.5692307692307692,-2.25,233.0,0.6866,,0.6924,69,64,76
+0022600344,GSW @ CLE,2026-12-13T01:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.511,0.5142,0.5692307692307692,-2.25,233.0,0.6511,,0.5142,51,51,52
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q1,Will the home team win?,55,0.5492,market,23:22,0.5817,0.5208,0.5492227979274612,-2.25,223.5,,,0.5492,57,54,57
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,71,0.7074,stack,23:22,0.6706,0.4792,0.5492227979274612,-2.25,223.5,,,0.7074,71,59,77
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,59,0.5927,stack,23:22,0.5238,0.4964,0.5492227979274612,-2.25,223.5,,,0.5927,63,54,63
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,33,0.3301,interim,23:22,0.3301,0.4662,0.5492227979274612,-2.25,223.5,,,0.3301,27,40,27
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,20,0.2012,interim,23:22,0.2012,0.4505,0.5492227979274612,-2.25,223.5,,,0.2012,13,33,13
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,36,0.3645,mkt,23:22,0.3475,0.2952,0.5492227979274612,-2.25,223.5,,,0.3645,30,33,31
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,48,0.4751,interim_total,23:22,0.5305,0.5417,0.5492227979274612,-2.25,223.5,,,0.4751,47,51,47
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q8,Will any player score 30+?,63,0.5795,stack+props,23:22,0.5465,0.5372,0.5492227979274612,-2.25,223.5,0.683,,0.6313,63,58,68
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,60,0.6433,interim+props,23:22,0.6433,0.5976,0.5492227979274612,-2.25,223.5,0.5556,,0.5994,60,60,64
+0022600345,NYK @ MIA,2026-12-13T01:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.5802,0.5142,0.5492227979274612,-2.25,223.5,0.7586,,0.5142,51,51,52
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q1,Will the home team win?,46,0.4649,market,23:22,0.3141,0.5208,0.464935064935065,1.25,216.0,,,0.4649,45,49,45
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,30,0.2997,stack,23:22,0.2817,0.4792,0.464935064935065,1.25,216.0,,,0.2997,30,39,23
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,45,0.4478,stack,23:22,0.5109,0.4964,0.464935064935065,1.25,216.0,,,0.4478,43,47,43
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,43,0.4324,interim,23:22,0.4324,0.4662,0.464935064935065,1.25,216.0,,,0.4324,41,45,41
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,57,0.5665,interim,23:22,0.5665,0.4505,0.464935064935065,1.25,216.0,,,0.5665,59,51,59
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,37,0.3668,mkt,23:22,0.281,0.2952,0.464935064935065,1.25,216.0,,,0.3668,30,33,32
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,38,0.3823,interim_total,23:22,0.4968,0.5417,0.464935064935065,1.25,216.0,,,0.3823,34,46,34
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q8,Will any player score 30+?,50,0.5314,stack+props,23:22,0.5543,0.5372,0.464935064935065,1.25,216.0,0.4759,,0.5036,50,52,51
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,48,0.5439,interim+props,23:22,0.5439,0.5976,0.464935064935065,1.25,216.0,0.415,,0.4794,48,54,47
+0022600346,MIN @ PHX,2026-12-13T02:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.4864,0.5142,0.464935064935065,1.25,216.0,0.535,,0.5142,51,51,52
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q1,Will the home team win?,34,0.3443,market,23:22,0.5305,0.5208,0.34433962264150947,4.75,235.5,,,0.3443,29,43,29
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,49,0.4948,stack,23:22,0.4992,0.4792,0.34433962264150947,4.75,235.5,,,0.4948,49,49,49
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,62,0.6164,stack,23:22,0.6458,0.4964,0.34433962264150947,4.75,235.5,,,0.6164,66,56,66
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,69,0.6861,interim,23:22,0.6861,0.4662,0.34433962264150947,4.75,235.5,,,0.6861,75,58,75
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,57,0.5709,interim,23:22,0.5709,0.4505,0.34433962264150947,4.75,235.5,,,0.5709,60,51,60
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,0.307,mkt,23:22,0.3345,0.2952,0.34433962264150947,4.75,235.5,,,0.307,30,30,24
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,61,0.606,interim_total,23:22,0.5237,0.5417,0.34433962264150947,4.75,235.5,,,0.606,65,57,65
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q8,Will any player score 30+?,57,0.5045,stack+props,23:22,0.5035,0.5372,0.34433962264150947,4.75,235.5,0.6286,,0.5666,57,55,59
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,52,0.5407,interim+props,23:22,0.5407,0.5976,0.34433962264150947,4.75,235.5,0.4975,,0.5191,52,56,53
+0022600347,DEN @ UTA,2026-12-13T02:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.5013,0.5142,0.34433962264150947,4.75,235.5,0.4929,,0.5142,51,51,52
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q1,Will the home team win?,52,0.517,market,23:22,0.5491,0.5208,0.5169712793733681,-1.75,226.0,,,0.517,52,52,52
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,65,0.6505,stack,23:22,0.5435,0.4792,0.5169712793733681,-1.75,226.0,,,0.6505,65,56,70
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,52,0.517,stack,23:22,0.4722,0.4964,0.5169712793733681,-1.75,226.0,,,0.517,52,51,52
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,65,0.6489,interim,23:22,0.6489,0.4662,0.5169712793733681,-1.75,226.0,,,0.6489,70,56,70
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,32,0.3189,interim,23:22,0.3189,0.4505,0.5169712793733681,-1.75,226.0,,,0.3189,26,38,26
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,38,0.378,mkt,23:22,0.3391,0.2952,0.5169712793733681,-1.75,226.0,,,0.378,30,34,33
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,52,0.5189,interim_total,23:22,0.5464,0.5417,0.5169712793733681,-1.75,226.0,,,0.5189,53,53,53
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q8,Will any player score 30+?,52,0.5034,stack+props,23:22,0.4611,0.5372,0.5169712793733681,-1.75,226.0,0.5386,,0.521,52,53,53
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,59,0.6305,interim+props,23:22,0.6305,0.5976,0.5169712793733681,-1.75,226.0,0.5408,,0.5856,59,59,62
+0022600348,ATL @ POR,2026-12-13T03:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:22,0.5402,0.5142,0.5169712793733681,-1.75,226.0,0.6477,,0.5142,51,51,52
