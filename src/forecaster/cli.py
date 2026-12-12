@@ -36,6 +36,10 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--hedge", type=float, nargs="?", const=0.5, metavar="KEEP",
                     help="also write a hedged entry keeping KEEP of the bot's distance from the base rate "
                          "(default 0.5 when given without a value)")
+    pr.add_argument("--game", nargs="+", metavar="GAME",
+                    help="v2: only these games (game id or a team tricode); other games' rows are kept")
+    pr.add_argument("--props-game", metavar="TRICODE",
+                    help="v2: print the per-player points props table for this game (default: first game)")
     pr.add_argument("--no-injuries", action="store_true", help="skip the official injury report")
     pr.add_argument("--model", choices=["v2", "sim", "interim"],
                     help="v2 = market-informed model (default once models/final_v2.json exists), "
@@ -164,7 +168,7 @@ def main(argv: list[str] | None = None) -> int:
             from forecaster import predict_v2
 
             res = predict_v2.run(con, game_date, args.hedge, not args.no_injuries, args.late, args.alt_check,
-                                 args.bold, args.sims)
+                                 args.bold, args.sims, games=args.game)
             if res is None:
                 print(f"no regular-season games on {game_date}")
                 return 0
@@ -175,23 +179,41 @@ def main(argv: list[str] | None = None) -> int:
                 ch = res["changes"]
                 if not res["had_previous"]:
                     print("no earlier run today: every forecast listed")
-                print(f"MOVED {predict_v2.LATE_MIN_CHANGE}+ POINTS" if len(ch) else "nothing moved 3+ points")
+                print(f"MOVED {predict_v2.LATE_MIN_CHANGE}+ POINTS (LeBot and Ina)" if len(ch) else "nothing moved 3+ points")
                 if len(ch):
                     print(ch.to_string(index=False))
-                print(f"\nwrote {res['late_md']} (full table: {res['md']})")
+                if "late_md" in res:
+                    print(f"\nwrote {res['late_md']} (full table: {res['md']})")
                 return 0
-            print("BOT ENTRY (model v2)")
+            if pred.empty:
+                print("no predictions")
+                return 0
+            print("LEBOT (bot entry, model v2, Q8 = mean(model, props))")
             print(pred.pivot(index="game", columns="question", values="probability")[qcols].to_string())
+            print("\nINA (hand entry, bold-selective)")
+            print(pred.pivot(index="game", columns="question", values="ina")[qcols].to_string())
             if args.bold:
-                print("\nBOLD (not the main output)")
+                print("\nBOLD ON EVERY QUESTION (not an entry)")
                 print(pred.pivot(index="game", columns="question", values="bold")[qcols].to_string())
-            if args.hedge is not None:
-                print(f"\nHAND ENTRY (hedged, keep={args.hedge})")
-                print(pred.pivot(index="game", columns="question", values="hedged")[qcols].to_string())
+            q8 = res.get("q8_check")
+            if q8:
+                print(f"\nQ8 base rate used {100 * q8['base_used']:.1f}% | actual 2026-27 {100 * q8['cur_rate']:.1f}% "
+                      f"({q8['cur_n']} games) | last season {100 * q8['prev_rate']:.1f}%")
+            det = res.get("props_detail")
+            if det is not None and len(det):
+                pick = det["game"].iloc[0]
+                if args.props_game:
+                    hit = det[det["game"].str.contains(args.props_game.upper())]
+                    pick = hit["game"].iloc[0] if len(hit) else pick
+                t = det[det["game"] == pick].drop(columns="game").copy()
+                for c in ("p_over_devig", "p30"):
+                    t[c] = (100 * t[c]).round(1)
+                print(f"\nPOINTS PROPS, {pick} (line = median over books; mu/median = fitted NB; p30 = P(30+) in %)")
+                print(t.round(2).to_string(index=False))
             un = res["unsettled"]
-            if un is None:
+            if un is None and res["repriced"]:
                 print("\nINJURY REPORT UNAVAILABLE: check it by hand")
-            elif len(un):
+            elif un is not None and len(un):
                 print("\nSTILL QUESTIONABLE/DOUBTFUL (run predict --late closer to tip)")
                 print(un.to_string(index=False))
             print(f"\nwrote {res['md']} (+ .csv)")

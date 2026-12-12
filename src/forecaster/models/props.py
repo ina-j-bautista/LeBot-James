@@ -104,3 +104,23 @@ def market_q8_q10(pp: pd.DataFrame, p_home_win: float | None, sides: dict[str, s
     a = dict(zip(p25.loc[p25["player"].map(sides) == "away", "player"], p25.loc[p25["player"].map(sides) == "away", "p25"]))
     out["q10"] = q10_loser_25(p_home_win, h, a)
     return out
+
+
+def nb_median(mu: float, phi: float) -> float:
+    """Median of the negative binomial with mean mu and var = mu + phi mu^2."""
+    r = 1 / phi
+    return float(nbinom.median(r, r / (r + mu)))
+
+
+def points_detail(props: pd.DataFrame, pp: pd.DataFrame) -> pd.DataFrame:
+    """Per player with a two-sided points line: median line over books, mean de-vigged P(Over),
+    the fitted NB mean and median, and P(30+). For eyeballing the tail."""
+    pts = two_sided_lines(props, POINTS_MARKET)
+    if pts.empty:
+        return pd.DataFrame(columns=["player", "books", "line", "p_over_devig", "mu", "median", "phi", "p30"])
+    g = pts.groupby("player").agg(books=("book", "nunique"), line=("line", "median"), p_over_devig=("p_over", "mean"))
+    out = g.reset_index().merge(pp[["player", "phi", "mu_pts", "p30"]], on="player", how="left")
+    out["median"] = [nb_median(m, f) if pd.notna(m) else np.nan for m, f in zip(out["mu_pts"], out["phi"])]
+    out = out.rename(columns={"mu_pts": "mu"})
+    return out[["player", "books", "line", "p_over_devig", "mu", "median", "phi", "p30"]].sort_values(
+        "p30", ascending=False)

@@ -2,6 +2,17 @@
 
 predict:        schedule + free lines (moneyline/spread) + daily total + props + injury report
                 -> v2 models -> calibration slope -> reports/predictions_<date>.md/.csv
+Two entries (user decision 2026-12-10):
+  LeBot (bot)  honest v2 output; Q8 = mean(model, standard-props estimate) when props exist
+               (until a props calibrator exists), else the model alone.
+  Ina (hand)   bold-selective: 1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q5/Q7,
+               LeBot's value on Q2/Q8/Q9, current-season base rate on Q6/Q10.
+  hedged       old hand entry (keep 50% of LeBot's distance from the base rate): CSV only, for Phase 8.
+
+Games that have tipped (status not scheduled, or tip time passed) are never re-priced: no odds pull,
+no credits, and their rows in predictions_<date>.csv are kept as they are. --game limits a run to
+some games; the other games' rows are kept too.
+
 predict --late: re-pulls the injury report and the free lines (paid data only from today's cache:
                 no credits), re-runs, and reports only forecasts that moved by LATE_MIN_CHANGE+
                 points since the last run (reports/late_<date>_<HHMM>.md).
@@ -28,6 +39,99 @@ log = logging.getLogger(__name__)
 QS = interim.QS
 LATE_MIN_CHANGE = 3
 PROP_QS = {"q8", "q9", "q10"}
+BOLD_QS = {"q1", "q3", "q4", "q5", "q7"}      # Ina: pushed away from 50
+BASE_QS = {"q6", "q10"}                       # Ina: current-season base rate (others: LeBot)
+DEFAULT_HEDGE = 0.5
+ENTRIES = {"probability": "LeBot", "ina": "Ina"}
+MANILA = "Asia/Manila"
+
+
+def q8_blend(p_model: float, p_props) -> float:
+    """LeBot Q8: average of the model and the standard-props estimate; the model alone without props."""
+    return p_model if p_props is None or pd.isna(p_props) else 0.5 * (p_model + float(p_props))
+
+
+def ina_value(q: str, p_lebot: float, p_base: float) -> int:
+    q = q.lower()
+    if q in BOLD_QS:
+        return int(v2.to_bold_int(p_lebot))
+    if q in BASE_QS:
+        return int(interim.to_submission(p_base))
+    return int(interim.to_submission(p_lebot))
+
+
+def add_entries(pred: pd.DataFrame, hedge_keep: float | None = None) -> pd.DataFrame:
+    """(Re)compute probability (LeBot), ina, hedged and bold from p_model, mkt_props and base_rate.
+    Idempotent. Rows written before p_model existed fall back to probability / 100."""
+    if pred.empty:
+        return pred
+    out = pred.copy()
+    keep = DEFAULT_HEDGE if hedge_keep is None else hedge_keep
+    pm = pd.to_numeric(out["p_model"], errors="coerce") if "p_model" in out else pd.Series(np.nan, index=out.index)
+    pm = pm.fillna(out["probability"] / 100)
+    props = pd.to_numeric(out.get("mkt_props"), errors="coerce") if "mkt_props" in out else pd.Series(np.nan, index=out.index)
+    is_q8 = out["question"].str.upper() == "Q8"
+    p_lebot = [q8_blend(m, pr) if q8 else m for m, pr, q8 in zip(pm, props, is_q8)]
+    out["p_model"] = pm.round(4)
+    out["p_lebot"] = np.round(p_lebot, 4)
+    out["probability"] = [int(interim.to_submission(p)) for p in p_lebot]
+    out["ina"] = [ina_value(q, p, b) for q, p, b in zip(out["question"], p_lebot, out["base_rate"])]
+    out["hedged"] = [int(interim.to_submission(b + keep * (p - b))) for p, b in zip(p_lebot, out["base_rate"])]
+    out["bold"] = [int(v2.to_bold_int(p)) for p in p_lebot]
+    if "method" in out:
+        out["method"] = [m if not (q8 and pd.notna(pr)) or str(m).endswith("+props") else f"{m}+props"
+                         for m, pr, q8 in zip(out["method"], props, is_q8)]
+    return out
+
+
+def has_tipped(status, tip_utc, now: pd.Timestamp | None = None) -> bool:
+    """A game is off-limits once it is live/final or its scheduled tip time has passed."""
+    if str(status) != "scheduled":
+        return True
+    if not tip_utc or pd.isna(tip_utc):
+        return False
+    tip = pd.Timestamp(tip_utc)
+    tip = tip.tz_localize("UTC") if tip.tzinfo is None else tip
+    return (now or pd.Timestamp.now(tz="UTC")) >= tip
+
+
+def select_games(upcoming: pd.DataFrame, games: list[str] | None) -> pd.DataFrame:
+    """--game: game ids or tricodes (either team)."""
+    if not games:
+        return upcoming
+    keys = {g.upper() for g in games}
+    m = (upcoming["game_id"].isin(games) | upcoming["home_tricode"].str.upper().isin(keys)
+         | upcoming["away_tricode"].str.upper().isin(keys))
+    return upcoming[m]
+
+
+def manila_time(tip_utc) -> str:
+    if not tip_utc or pd.isna(tip_utc):
+        return "?"
+    t = pd.Timestamp(tip_utc)
+    t = t.tz_localize("UTC") if t.tzinfo is None else t
+    return t.tz_convert(MANILA).strftime("%a %H:%M")
+
+
+def merge_kept(existing: pd.DataFrame | None, new: pd.DataFrame, repriced: set[str]) -> pd.DataFrame:
+    """Existing rows for games not re-priced in this run + the new rows, ordered by tip time."""
+    if existing is None or existing.empty:
+        out = new
+    else:
+        out = pd.concat([existing[~existing["game_id"].isin(repriced)], new], ignore_index=True)
+    if out.empty:
+        return out
+    qn = out["question"].str[1:].astype(int)
+    return out.assign(_q=qn).sort_values(["tip_utc", "game", "_q"]).drop(columns="_q").reset_index(drop=True)
+
+
+def q8_check(train: pd.DataFrame, season: str) -> dict:
+    from forecaster.models.players import prev_season
+
+    cur = train.loc[train["season"] == season, "q8"].dropna()
+    prev = train.loc[train["season"] == prev_season(season), "q8"].dropna()
+    return {"base_used": v2.season_base(train, season, "q8"), "cur_rate": float(cur.mean()) if len(cur) else np.nan,
+            "cur_n": int(len(cur)), "prev_rate": float(prev.mean()) if len(prev) else np.nan, "prev_n": int(len(prev))}
 
 
 def runs_dir(game_date: str, out_dir: Path | None = None) -> Path:
@@ -40,16 +144,26 @@ def last_run(game_date: str, out_dir: Path | None = None) -> pd.DataFrame | None
     return pd.read_csv(files[-1], dtype={"game_id": str}) if files else None
 
 
-def late_changes(prev: pd.DataFrame | None, cur: pd.DataFrame, min_change: int = LATE_MIN_CHANGE) -> pd.DataFrame:
-    """Rows of `cur` whose probability moved by min_change+ points vs `prev` (new games count as changed)."""
+def late_changes(prev: pd.DataFrame | None, cur: pd.DataFrame, min_change: int = LATE_MIN_CHANGE,
+                 col: str = "probability") -> pd.DataFrame:
+    """Rows of `cur` whose `col` moved by min_change+ points vs `prev` (new games count as changed)."""
     cols = ["game", "question", "question_text", "before", "now", "change", "method"]
     if prev is None:
-        return cur.assign(before=np.nan, now=cur["probability"], change=np.nan)[cols]
-    m = cur.merge(prev[["game_id", "question", "probability"]].rename(columns={"probability": "before"}),
+        return cur.assign(before=np.nan, now=cur[col], change=np.nan)[cols]
+    m = cur.merge(prev[["game_id", "question", col]].rename(columns={col: "before"}),
                   on=["game_id", "question"], how="left")
-    m["now"] = m["probability"]
+    m["now"] = m[col]
     m["change"] = m["now"] - m["before"]
     return m[m["before"].isna() | (m["change"].abs() >= min_change)][cols]
+
+
+def late_changes_both(prev: pd.DataFrame | None, cur: pd.DataFrame, min_change: int = LATE_MIN_CHANGE) -> pd.DataFrame:
+    """Moves of min_change+ points for LeBot and Ina (entry column first)."""
+    if prev is not None:
+        prev = add_entries(prev)
+    parts = [late_changes(prev, cur, min_change, col).assign(entry=name) for col, name in ENTRIES.items()]
+    out = pd.concat(parts, ignore_index=True)
+    return out[["entry"] + [c for c in out.columns if c != "entry"]]
 
 
 def training_data(con, game_date) -> pd.DataFrame:
@@ -70,12 +184,13 @@ def sim_probs(con, upcoming: pd.DataFrame, injuries, n_sims: int) -> pd.DataFram
 
 
 def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, cfg, hedge_keep=None,
-                  n_sims: int = 20000) -> pd.DataFrame:
+                  n_sims: int = 20000, train: pd.DataFrame | None = None) -> pd.DataFrame:
     from forecaster.features.build import features_for_matchups
     from forecaster.market_live import as_columns
 
     game_date = pd.Timestamp(upcoming["game_date"].min())
-    prod = v2.Production.fit(training_data(con, game_date), cfg, str(upcoming["season"].iloc[0]))
+    train = training_data(con, game_date) if train is None else train
+    prod = v2.Production.fit(train, cfg, str(upcoming["season"].iloc[0]))
     feats = features_for_matchups(con, upcoming)
     feats = v2.attach_market(feats, as_columns(snap))
     if any(c.uses_sim() for c in cfg.values()):
@@ -90,16 +205,15 @@ def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, 
         row = {"game_id": r.game_id, "game": f"{g['away_tricode']} @ {g['home_tricode']}", "tip_utc": g["tip_utc"],
                "status": g["status"], "neutral": g["neutral"], "question": q.upper(),
                "question_text": QUESTION_TEXT[q], "probability": int(interim.to_submission(r.p)),
-               "bold": int(v2.to_bold_int(r.p)), "method": r.method,
+               "p_model": round(float(r.p), 4), "method": r.method,
+               "priced_at": dt.datetime.now().strftime("%H:%M"),
                "interim": round(float(r.p_interim), 4) if not np.isnan(r.p_interim) else None,
                "base_rate": round(r.p_base, 4),
                "mkt_p_home": m.get("p_home"), "mkt_spread": m.get("home_spread"), "mkt_total": m.get("total"),
                "mkt_props": round(m[f"props_{q}"], 4) if q in PROP_QS and m.get(f"props_{q}") is not None else None,
                "alt_check": round(m[f"alt_{q}"], 4) if q in PROP_QS and m.get(f"alt_{q}") is not None else None}
-        if hedge_keep is not None:
-            row["hedged"] = int(interim.to_submission(r.p_base + hedge_keep * (r.p - r.p_base)))
         rows.append(row)
-    return pd.DataFrame(rows)
+    return add_entries(pd.DataFrame(rows), hedge_keep)
 
 
 def _entry(pred: pd.DataFrame, col: str) -> pd.DataFrame:
@@ -111,16 +225,17 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
              f"Generated {dt.datetime.now():%Y-%m-%d %H:%M} local. Injury report: "
              f"{report_ts if report_ts else 'UNAVAILABLE (check injuries by hand)'} ET. Model v2 tuned "
              f"{meta.get('tuned_at', '?')} on {', '.join(meta.get('tune_seasons', []))} (reports/backtest_v2.md). "
-             "Q1 = market moneyline when posted; Q10 (and Q6 without a line) = current-season base rate. "
-             "base_rate column and the hedge anchor = current-season rate.", ""]
+             "Q1 = market moneyline when posted; Q10 (and Q6 without a line) = current-season base rate; "
+             "Q8 = mean(model, standard props) when props exist. Games that had tipped were not re-priced.", ""]
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
-    lines += ["## Bot entry (calibrated: submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), ""]
+    lines += ["## LeBot (bot entry: honest v2, submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), "",
+              "## Ina (hand entry: bold-selective)", "",
+              "1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q5/Q7; LeBot on Q2/Q8/Q9; "
+              "current-season base rate on Q6/Q10. (The old hedged entry is in the CSV only.)", "",
+              md_table(_entry(pred, "ina"), fmt="{:.0f}"), ""]
     if show_bold:
-        lines += ["## Bold (1.4x further from 50 in log-odds, clipped 3-97; NOT the main output)", "",
+        lines += ["## Bold on every question (1.4x, clipped 3-97; NOT an entry)", "",
                   md_table(_entry(pred, "bold"), fmt="{:.0f}"), ""]
-    if hedge_keep is not None:
-        lines += [f"## Hand entry (hedged: keeps {hedge_keep:.0%} of the bot's distance from the base rate)", "",
-                  md_table(_entry(pred, "hedged"), fmt="{:.0f}"), ""]
     lines += ["## Re-run before tip?", ""]
     if unsettled is None:
         lines += ["Injury report unavailable.", ""]
@@ -139,23 +254,24 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
         if pd.notna(first["mkt_total"]):
             mk.append(f"total {first['mkt_total']:.1f}")
         note = " (NEUTRAL SITE)" if first["neutral"] else ""
-        cols = ["question_text", "probability"] + (["bold"] if show_bold else []) + (
-            ["hedged"] if "hedged" in g else []) + [
-            "method", "interim", "base_rate", "mkt_props", "alt_check"]
+        cols = ["question_text", "probability", "ina"] + (["bold"] if show_bold else []) + [
+            "p_model", "method", "interim", "base_rate", "mkt_props", "alt_check"]
         t = g.set_index("question")[cols].copy()
-        for c in ("interim", "base_rate", "mkt_props", "alt_check"):
+        for c in ("p_model", "interim", "base_rate", "mkt_props", "alt_check"):
             t[c] = (100 * pd.to_numeric(t[c], errors="coerce")).round(1)
-        lines += [f"## {game}, tip {first['tip_utc']}{note}", "",
-                  f"Market: {', '.join(mk) if mk else 'no line'}. mkt_props = standard props via NB/Poisson "
-                  "(shown, not used: no history to calibrate it yet); alt_check = alternate lines.", "",
+        t = t.rename(columns={"probability": "LeBot", "ina": "Ina", "p_model": "model"})
+        priced = f", priced {first['priced_at']}" if pd.notna(first.get("priced_at")) else ""
+        lines += [f"## {game}, tip {first['tip_utc']} ({manila_time(first['tip_utc'])} Manila){note}{priced}", "",
+                  f"Market: {', '.join(mk) if mk else 'no line'}. model = v2 before the Q8 props blend; "
+                  "mkt_props = standard props via NB/Poisson (used for Q8 only); alt_check = alternate lines.", "",
                   md_table(t, fmt="{:.1f}"), ""]
     return "\n".join(lines)
 
 
 def render_late(changes: pd.DataFrame, game_date: str, report_ts, notes) -> str:
-    lines = [f"# Late update for {game_date}: forecasts that moved {LATE_MIN_CHANGE}+ points", "",
+    lines = [f"# Late update for {game_date}: forecasts that moved {LATE_MIN_CHANGE}+ points (LeBot and Ina)", "",
              f"Generated {dt.datetime.now():%Y-%m-%d %H:%M} local. Injury report {report_ts or 'UNAVAILABLE'} ET; "
-             "free lines re-pulled; total/props from today's cache (no credits).", ""]
+             "free lines re-pulled; total/props from today's cache (no credits). Tipped games not re-priced.", ""]
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
     if changes.empty:
         lines += ["Nothing moved by 3+ points: keep what you submitted.", ""]
@@ -164,9 +280,13 @@ def render_late(changes: pd.DataFrame, game_date: str, report_ts, notes) -> str:
     return "\n".join(lines)
 
 
+def _read_csv(path: Path) -> pd.DataFrame | None:
+    return pd.read_csv(path, dtype={"game_id": str}) if path.exists() else None
+
+
 def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool = True, late: bool = False,
         alt_check: bool = False, show_bold: bool = False, n_sims: int = 20000,
-        out_dir: Path | None = None) -> dict | None:
+        out_dir: Path | None = None, games: list[str] | None = None) -> dict | None:
     from forecaster import market_live
     from forecaster.features.build import build_features_table
     from forecaster.ingest import lines
@@ -176,39 +296,84 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
     from forecaster.predict_sim import unsettled_players
 
     cfg, meta = v2.load_config()
-    build_labels(con)
-    build_features_table(con)
-    upcoming = games_on(game_date)
-    if upcoming.empty:
-        return None
-    report_ts, injuries, flags = None, None, None
-    if use_injuries:
-        try:
-            report_ts, report = latest_report()
-            injuries = dict(zip(report["Player Name"], report["Current Status"])) if len(report) else {}
-            flags = injury_flags(con, report, upcoming, upcoming["season"].iloc[0])
-        except Exception as err:
-            log.warning("injury report unavailable: %s", err)
-    snap, notes = market_live.snapshot(con, game_date, upcoming, cached_only=late, alt_check=alt_check)
-    lines.log_pull(con, market_live.log_rows(snap, upcoming))
-    pred = predict_games(con, upcoming, snap, injuries, cfg, hedge_keep, n_sims)
-    unsettled = unsettled_players(flags) if use_injuries and report_ts else None
-
     out_dir = out_dir or ROOT / "reports"
     out_dir.mkdir(parents=True, exist_ok=True)
+    all_games = games_on(game_date)
+    if all_games.empty:
+        return None
+    chosen = select_games(all_games, games)
+    if chosen.empty:
+        raise ValueError(f"--game {games} matches none of: "
+                         + ", ".join(all_games["away_tricode"] + " @ " + all_games["home_tricode"]))
+    now = pd.Timestamp.now(tz="UTC")
+    tipped = chosen.apply(lambda g: has_tipped(g["status"], g["tip_utc"], now), axis=1)
+    upcoming, gone = chosen[~tipped], chosen[tipped]
+    notes = [f"skipped (already tipped, rows kept as they were): {', '.join(gone['away_tricode'] + ' @ ' + gone['home_tricode'])}"] if len(gone) else []
+
+    csv_path = out_dir / f"predictions_{game_date}.csv"
+    existing = _read_csv(csv_path)
     prev = last_run(game_date, out_dir) if late else None
+    report_ts, unsettled, new = None, None, pd.DataFrame()
+    train = None
+    if len(upcoming):
+        build_labels(con)
+        build_features_table(con)
+        injuries, flags = None, None
+        if use_injuries:
+            try:
+                report_ts, report = latest_report()
+                injuries = dict(zip(report["Player Name"], report["Current Status"])) if len(report) else {}
+                flags = injury_flags(con, report, upcoming, upcoming["season"].iloc[0])
+            except Exception as err:
+                log.warning("injury report unavailable: %s", err)
+        snap, mnotes = market_live.snapshot(con, game_date, upcoming, cached_only=late, alt_check=alt_check)
+        notes += mnotes
+        lines.log_pull(con, market_live.log_rows(snap, upcoming))
+        train = training_data(con, game_date)
+        new = predict_games(con, upcoming, snap, injuries, cfg, hedge_keep, n_sims, train=train)
+        unsettled = unsettled_players(flags) if use_injuries and report_ts else None
+        detail = [d.assign(game=f"{g['away_tricode']} @ {g['home_tricode']}")
+                  for _, g in upcoming.iterrows() if (d := snap.get(g["game_id"], {}).get("props_detail")) is not None]
+    else:
+        notes.append("nothing to price: every selected game has tipped (no credits spent, nothing overwritten)")
+        detail = []
+
+    repriced = set(upcoming["game_id"])
+    pred = add_entries(merge_kept(existing, new, repriced), hedge_keep)
+    res = {"pred": pred, "unsettled": unsettled, "notes": notes, "repriced": repriced,
+           "props_detail": pd.concat(detail, ignore_index=True) if detail else None,
+           "q8_check": q8_check(train, str(upcoming["season"].iloc[0])) if train is not None else None}
+    if not repriced:
+        res.update({"md": out_dir / f"predictions_{game_date}.md", "changes": pd.DataFrame(), "had_previous": prev is not None})
+        return res
+
     rd = runs_dir(game_date, out_dir)
     rd.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now().strftime("%H%M%S")
     pred.to_csv(rd / f"{stamp}.csv", index=False)
-    pred.to_csv(out_dir / f"predictions_{game_date}.csv", index=False)
+    pred.to_csv(csv_path, index=False)
+    if res["props_detail"] is not None:
+        res["props_detail"].to_csv(out_dir / f"props_{game_date}.csv", index=False)
     if unsettled is not None:
-        unsettled.to_csv(out_dir / f"unsettled_{game_date}.csv", index=False)
+        un_path = out_dir / f"unsettled_{game_date}.csv"
+        old_un = _read_csv(un_path)
+        if old_un is not None and "game" in old_un:
+            names = set(new["game"]) if len(new) else set()
+            unsettled = pd.concat([old_un[~old_un["game"].isin(names)], unsettled], ignore_index=True)
+        unsettled.to_csv(un_path, index=False)
+        res["unsettled"] = unsettled
+    q8 = res["q8_check"]
+    if q8:
+        notes.append(f"Q8 base rate the model uses: {100 * q8['base_used']:.1f}% (current-season, shrunk); "
+                     f"actual 2026-27 Yes rate {100 * q8['cur_rate']:.1f}% over {q8['cur_n']} games; "
+                     f"last season {100 * q8['prev_rate']:.1f}% ({q8['prev_n']}).")
     md = out_dir / f"predictions_{game_date}.md"
-    md.write_text(render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, show_bold), encoding="utf-8")
-    res = {"md": md, "pred": pred, "unsettled": unsettled, "notes": notes}
+    md.write_text(render_md(pred, game_date, report_ts, res["unsettled"], hedge_keep, notes, meta, show_bold),
+                  encoding="utf-8")
+    res["md"] = md
     if late:
-        ch = late_changes(prev, pred)
+        cur = pred[pred["game_id"].isin(repriced)]
+        ch = late_changes_both(prev, cur)
         late_md = out_dir / f"late_{game_date}_{stamp[:4]}.md"
         late_md.write_text(render_late(ch, game_date, report_ts, notes), encoding="utf-8")
         res.update({"changes": ch, "late_md": late_md, "had_previous": prev is not None})

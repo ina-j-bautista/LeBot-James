@@ -116,6 +116,7 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
             pp = props.player_probs(pf, phi, phi_lg)
             r.update({f"props_{k}": v for k, v in props.market_q8_q10(pp, r["p_home"], sides).items()})
             r["props_players"] = int(pp["mu_pts"].notna().sum())
+            r["props_detail"] = props.points_detail(pf, pp)
             if alt_check:
                 af = odds.outcomes_frame(client.event_odds(game_date, eid, tuple(odds.ALT_MARKETS), refresh=False,
                                                            cached_only=cached_only,

@@ -1,21 +1,21 @@
-game_id,game,tip_utc,status,neutral,question,question_text,probability,bold,method,interim,base_rate,mkt_p_home,mkt_spread,mkt_total,mkt_props,alt_check,hedged
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q1,Will the home team win?,35,30,market,0.4898,0.5251,0.35139040669057015,5.5,216.5,,,44
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q1,Will the home team win?,25,18,market,0.4821,0.5251,0.25240973368301434,8.0,219.5,,,39
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,53,54,stack,0.4619,0.4795,0.35139040669057015,5.5,216.5,,,50
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,44,41,stack,0.4475,0.4795,0.25240973368301434,8.0,219.5,,,46
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,36,31,stack,0.4785,0.4997,0.35139040669057015,5.5,216.5,,,43
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,82,90,stack,0.8123,0.4997,0.25240973368301434,8.0,219.5,,,66
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,37,33,interim,0.3728,0.4613,0.35139040669057015,5.5,216.5,,,42
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,55,57,interim,0.5477,0.4613,0.25240973368301434,8.0,219.5,,,50
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,49,48,interim,0.4874,0.4403,0.35139040669057015,5.5,216.5,,,46
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,72,79,interim,0.7214,0.4403,0.25240973368301434,8.0,219.5,,,58
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,31,25,mkt,0.3195,0.2897,0.35139040669057015,5.5,216.5,,,30
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,26,19,mkt,0.3363,0.2897,0.25240973368301434,8.0,219.5,,,28
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,40,36,interim_total,0.518,0.5447,0.35139040669057015,5.5,216.5,,,47
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,43,40,interim_total,0.5235,0.5447,0.25240973368301434,8.0,219.5,,,49
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,42,38,stack,0.3964,0.5377,0.35139040669057015,5.5,216.5,0.5248,,48
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q8,Will any player score 30+?,43,40,stack,0.4933,0.5377,0.25240973368301434,8.0,219.5,0.6267,,48
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,66,71,interim,0.6556,0.5938,0.35139040669057015,5.5,216.5,0.6874,,62
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,60,64,interim,0.5991,0.5938,0.25240973368301434,8.0,219.5,0.4079,,60
-0022601229,BOS @ ATL,2026-12-09T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,52,53,base_season,0.4083,0.5229,0.35139040669057015,5.5,216.5,0.5781,,52
-0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,52,53,base_season,0.4815,0.5229,0.25240973368301434,8.0,219.5,0.4672,,52
+game_id,game,tip_utc,status,neutral,question,question_text,probability,bold,method,interim,base_rate,mkt_p_home,mkt_spread,mkt_total,mkt_props,alt_check
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q1,Will the home team win?,36,31,market,0.4898,0.5251,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q1,Will the home team win?,24,16,market,0.4821,0.5251,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q2,Will 2+ players record a double-double?,53,54,stack,0.4619,0.4795,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,48,47,stack,0.4475,0.4795,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q3,Will the home bench outscore the away bench?,36,31,stack,0.4785,0.4997,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,84,91,stack,0.8123,0.4997,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q4,Will the home team commit more turnovers?,37,33,interim,0.3728,0.4613,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,55,57,interim,0.5477,0.4613,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q5,Will the home team commit more team fouls?,49,48,interim,0.4874,0.4403,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,72,79,interim,0.7214,0.4403,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q6,Will both teams lead at some point in the 4th quarter?,31,25,mkt,0.3195,0.2897,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,26,19,mkt,0.3363,0.2897,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q7,Will both teams score 25+ in the 1st quarter?,49,49,interim_total,0.518,0.5447,0.3605847851839011,5.5,224.5,,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,40,37,interim_total,0.5235,0.5447,0.2384699394850861,9.5,217.5,,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q8,Will any player score 30+?,42,38,stack,0.3964,0.5377,0.3605847851839011,5.5,224.5,0.8932,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q8,Will any player score 30+?,46,45,stack,0.4933,0.5377,0.2384699394850861,9.5,217.5,0.6419,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q9,Will any player make 5+ threes?,66,71,interim,0.6556,0.5938,0.3605847851839011,5.5,224.5,0.9736,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,60,64,interim,0.5991,0.5938,0.2384699394850861,9.5,217.5,0.3941,
+0022601229,BOS @ ATL,2026-12-09T00:00:00Z,live,False,Q10,Will any player on the losing team score 25+?,52,53,base_season,0.4083,0.5229,0.3605847851839011,5.5,224.5,0.7708,
+0022601230,SAS @ MEM,2026-12-09T02:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,52,53,base_season,0.4815,0.5229,0.2384699394850861,9.5,217.5,0.4402,
