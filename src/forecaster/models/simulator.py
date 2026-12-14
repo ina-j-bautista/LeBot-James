@@ -348,5 +348,6 @@ def run(home: TeamInput, away: TeamInput, poss: float, prm: SimParams | None = N
     oc = outcomes(g, bh, ba)
     probs = {q: float(v.mean()) for q, v in oc.items()}
     if return_sims:
-        return probs, {"game": g, "home": bh, "away": ba, "outcomes": oc}
+        return probs, {"game": g, "home": bh, "away": ba, "outcomes": oc,
+                       "home_players": home.players, "away_players": away.players}
     return probs

@@ -57,3 +57,18 @@ def test_crowd_brier_falls_back_to_crowd_mean_without_rbp():
     raw = sample().drop(columns=["RBP"])
     n = crowd.normalize(raw)
     assert n["crowd_brier"].iloc[0] == pytest.approx((0.45 - 1) ** 2)
+
+
+def test_contest_export_with_tip_utc_maps_to_us_date_and_tricode_game():
+    # real rows: Miami Heat @ Indiana Pacers tipped 2026-12-08 00:00 UTC = 19:00 ET on US 2026-12-07
+    raw = pd.DataFrame({"entry": ["LeBot James"] * 2, "tip_date_utc": ["2026-12-08", "2026-12-13"],
+                        "tip_utc": ["2026-12-08T00:00:00.000Z", "2026-12-13T20:30:00.000Z"],
+                        "home": ["Indiana Pacers", "Brooklyn Nets"], "away": ["Miami Heat", "Boston Celtics"],
+                        "game": ["Miami Heat @ Indiana Pacers", "Boston Celtics @ Brooklyn Nets"],
+                        "question_number": [1, 8], "question": ["Will Indiana Pacers win?", "x"],
+                        "my_probability": [58, 49], "crowd_value": [52, 60], "result": [1, 1],
+                        "brier_score": [0.1764, 0.2601], "rbp": [6.15, -5.0], "match_multiplier": [1, 1]})
+    n = crowd.normalize(raw)
+    assert [str(d) for d in n["date"]] == ["2026-12-07", "2026-12-13"]
+    assert n["game"].tolist() == ["MIA @ IND", "BOS @ BKN"]
+    assert n["question"].tolist() == ["Q1", "Q8"]

@@ -79,8 +79,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("closing-lines", help="load the Mendeley closing moneylines into DuckDB (closing_lines)")
 
+    rv = sub.add_parser("review", help="Phase 12: score live + shadow columns vs the real crowd -> reports/review_<date>.md")
+    rv.add_argument("--date", help="review date YYYY-MM-DD (default: today); uses results up to this date")
+    rv.add_argument("--backfill", action="store_true",
+                    help="re-create q9_hybrid for past slates with logged threes props (re-runs the simulator)")
     ir = sub.add_parser("import-results", help="load settled contest results -> reports/crowd_analysis.md")
-    ir.add_argument("path", help="CSV: date, game, question, my probability, crowd value, result, rbp, multiplier")
+    ir.add_argument("path", help="CSV: date, game, question, my probability, crowd value, result, rbp, multiplier "
+                                 "(or the contest export: tip_utc, home, away, question_number, ...)")
+    ir.add_argument("--replace", action="store_true",
+                    help="delete the stored rows of the file's entries first (a full export superseding older ones)")
 
     rp = sub.add_parser("replay", help="blind replay of past games -> reports/replay_*.md")
     g = rp.add_mutually_exclusive_group(required=True)
@@ -192,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
             if pred.empty:
                 print("no predictions")
                 return 0
-            print("LEBOT (bot entry, model v2, Q8/Q9 = mean(model, props))")
+            print("LEBOT (bot entry, model v2, Q8 = mean(model, props), Q9 = model)")
             print(pred.pivot(index="game", columns="question", values="probability")[qcols].to_string())
             print("\nINA (hand entry, bold-selective)")
             print(pred.pivot(index="game", columns="question", values="ina")[qcols].to_string())
@@ -332,10 +339,17 @@ def main(argv: list[str] | None = None) -> int:
         print(res["slopes"].round(3).to_string())
         print(f"wrote {b2.write(b2.render_tuning(res), 'backtest_v2.md')} and models/final_v2.json")
         return 0
+    if args.command == "review":
+        from forecaster.evaluate import review
+
+        print(f"wrote {review.run(con, args.date, backfill=args.backfill)}")
+        return 0
     if args.command == "import-results":
         from forecaster.evaluate import crowd
 
-        print(f"imported {crowd.import_results(con, args.path)} rows")
+        n = crowd.import_results(con, args.path, replace=args.replace)
+        tot = con.execute("SELECT entry, count(*), round(sum(rbp), 2) FROM results GROUP BY entry").fetchall()
+        print(f"imported {n} rows; stored per entry (rows, rbp total): {tot}")
         print(f"wrote {crowd.write_report(con)}")
         return 0
     if args.command == "replay":

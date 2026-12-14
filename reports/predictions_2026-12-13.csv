@@ -1,61 +1,61 @@
 game_id,game,tip_utc,status,neutral,question,question_text,probability,p_model,method,priced_at,interim,base_rate,mkt_p_home,mkt_spread,mkt_total,mkt_props,alt_check,p_lebot,ina,hedged,bold
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q1,Will the home team win?,26,0.257,interim,23:24,0.257,0.5208,,,,,,0.257,18,39,18
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,32,0.3208,stack,23:24,0.3129,0.4792,,,,,,0.3208,32,40,26
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,26,0.2623,stack,23:24,0.273,0.4964,,,,,,0.2623,19,38,19
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,64,0.6375,interim,23:24,0.6375,0.4662,,,,,,0.6375,69,55,69
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,53,0.5348,interim,23:24,0.5348,0.4505,,,,,,0.5348,55,49,55
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.2952,base_season,23:24,0.2688,0.2952,,,,,,0.2952,30,30,23
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,44,0.4365,interim_total,23:24,0.4392,0.5417,,,,,,0.4365,41,49,41
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q8,Will any player score 30+?,43,0.4262,stack,23:24,0.4467,0.5372,,,,,,0.4262,43,48,40
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,68,0.6763,interim,23:24,0.6763,0.5976,,,,,,0.6763,68,64,74
-0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:24,0.334,0.5142,,,,,,0.5142,51,51,52
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q1,Will the home team win?,55,0.5515,interim,23:24,0.5515,0.5208,,,,,,0.5515,57,54,57
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,40,0.4014,stack,23:24,0.4142,0.4792,,,,,,0.4014,40,44,36
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,51,0.5075,stack,23:24,0.4865,0.4964,,,,,,0.5075,51,50,51
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,53,0.5272,interim,23:24,0.5272,0.4662,,,,,,0.5272,54,50,54
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,30,0.3021,interim,23:24,0.3021,0.4505,,,,,,0.3021,24,38,24
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.2952,base_season,23:24,0.352,0.2952,,,,,,0.2952,30,30,23
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,49,0.4933,interim_total,23:24,0.5001,0.5417,,,,,,0.4933,49,52,49
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q8,Will any player score 30+?,57,0.5702,stack,23:24,0.5646,0.5372,,,,,,0.5702,57,55,60
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,54,0.5384,interim,23:24,0.5384,0.5976,,,,,,0.5384,54,57,55
-0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:24,0.5904,0.5142,,,,,,0.5142,51,51,52
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q1,Will the home team win?,41,0.4111,interim,23:24,0.4111,0.5208,,,,,,0.4111,38,47,38
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,48,0.4849,stack,23:24,0.5721,0.4792,,,,,,0.4849,48,48,48
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,51,0.5072,stack,23:24,0.5105,0.4964,,,,,,0.5072,51,50,51
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,61,0.6088,interim,23:24,0.6088,0.4662,,,,,,0.6088,65,54,65
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,23,0.2334,interim,23:24,0.2334,0.4505,,,,,,0.2334,16,34,16
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.2952,base_season,23:24,0.3137,0.2952,,,,,,0.2952,30,30,23
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,49,0.4879,interim_total,23:24,0.5113,0.5417,,,,,,0.4879,48,51,48
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q8,Will any player score 30+?,30,0.2986,stack,23:24,0.4873,0.5372,,,,,,0.2986,30,42,23
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,56,0.5569,interim,23:24,0.5569,0.5976,,,,,,0.5569,56,58,58
-0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:24,0.3591,0.5142,,,,,,0.5142,51,51,52
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q1,Will the home team win?,25,0.2518,interim,23:24,0.2518,0.5208,,,,,,0.2518,18,39,18
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,43,0.4251,stack,23:24,0.439,0.4792,,,,,,0.4251,43,45,40
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,75,0.7477,stack,23:24,0.7442,0.4964,,,,,,0.7477,82,62,82
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,43,0.4251,interim,23:24,0.4251,0.4662,,,,,,0.4251,40,45,40
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,64,0.64,interim,23:24,0.64,0.4505,,,,,,0.64,69,55,69
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.2952,base_season,23:24,0.2562,0.2952,,,,,,0.2952,30,30,23
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,60,0.6007,interim_total,23:24,0.5894,0.5417,,,,,,0.6007,64,57,64
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q8,Will any player score 30+?,35,0.3529,stack,23:24,0.4123,0.5372,,,,,,0.3529,35,45,30
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,49,0.4868,interim,23:24,0.4868,0.5976,,,,,,0.4868,49,54,48
-0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:24,0.3707,0.5142,,,,,,0.5142,51,51,52
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q1,Will the home team win?,87,0.8716,interim,23:24,0.8716,0.5208,,,,,,0.8716,94,70,94
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,37,0.3674,stack,23:24,0.3876,0.4792,,,,,,0.3674,37,42,32
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,36,0.3642,stack,23:24,0.3444,0.4964,,,,,,0.3642,31,43,31
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,33,0.3325,interim,23:24,0.3325,0.4662,,,,,,0.3325,27,40,27
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,18,0.1849,interim,23:24,0.1849,0.4505,,,,,,0.1849,11,32,11
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.2952,base_season,23:24,0.2376,0.2952,,,,,,0.2952,30,30,23
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,48,0.4824,interim_total,23:24,0.4844,0.5417,,,,,,0.4824,48,51,48
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,47,0.4698,stack,23:24,0.5255,0.5372,,,,,,0.4698,47,50,46
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,55,0.5509,interim,23:24,0.5509,0.5976,,,,,,0.5509,55,57,57
-0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:24,0.4626,0.5142,,,,,,0.5142,51,51,52
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q1,Will the home team win?,42,0.4167,interim,23:24,0.4167,0.5208,,,,,,0.4167,38,47,38
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,48,0.4767,stack,23:24,0.5396,0.4792,,,,,,0.4767,48,48,47
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,20,0.2032,stack,23:24,0.1947,0.4964,,,,,,0.2032,13,35,13
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,59,0.587,interim,23:24,0.587,0.4662,,,,,,0.587,62,53,62
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,52,0.5211,interim,23:24,0.5211,0.4505,,,,,,0.5211,53,49,53
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.2952,base_season,23:24,0.313,0.2952,,,,,,0.2952,30,30,23
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,59,0.5865,interim_total,23:24,0.5775,0.5417,,,,,,0.5865,62,56,62
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q8,Will any player score 30+?,51,0.5062,stack,23:24,0.5903,0.5372,,,,,,0.5062,51,52,51
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,57,0.5692,interim,23:24,0.5692,0.5976,,,,,,0.5692,57,58,60
-0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:24,0.558,0.5142,,,,,,0.5142,51,51,52
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q1,Will the home team win?,26,0.2626,market,23:11,0.257,0.5208,0.26262626262626265,8.5,212.0,,,0.2626,19,39,19
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,41,0.4079,stack,23:11,0.3129,0.4792,0.26262626262626265,8.5,212.0,,,0.4079,41,44,37
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,30,0.3048,stack,23:11,0.273,0.4964,0.26262626262626265,8.5,212.0,,,0.3048,24,40,24
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,64,0.6375,interim,23:11,0.6375,0.4662,0.26262626262626265,8.5,212.0,,,0.6375,69,55,69
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,53,0.5348,interim,23:11,0.5348,0.4505,0.26262626262626265,8.5,212.0,,,0.5348,55,49,55
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,27,0.2697,mkt,23:11,0.2688,0.2952,0.26262626262626265,8.5,212.0,,,0.2697,30,28,20
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,31,0.308,interim_total,23:11,0.4392,0.5417,0.26262626262626265,8.5,212.0,,,0.308,24,42,24
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q8,Will any player score 30+?,49,0.5622,stack+props,23:11,0.4467,0.5372,0.26262626262626265,8.5,212.0,0.4119,,0.487,49,51,48
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,68,0.6763,interim,23:11,0.6763,0.5976,0.26262626262626265,8.5,212.0,0.3734,,0.6763,68,64,74
+0022600349,BOS @ BKN,2026-12-13T20:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:11,0.334,0.5142,0.26262626262626265,8.5,212.0,0.3598,,0.5142,51,51,52
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q1,Will the home team win?,63,0.6293,market,23:11,0.5515,0.5208,0.6292682926829268,-4.25,221.5,,,0.6293,68,58,68
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,46,0.4614,stack,23:11,0.4142,0.4792,0.6292682926829268,-4.25,221.5,,,0.4614,46,47,45
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,47,0.4698,stack,23:11,0.4865,0.4964,0.6292682926829268,-4.25,221.5,,,0.4698,46,48,46
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,53,0.5272,interim,23:11,0.5272,0.4662,0.6292682926829268,-4.25,221.5,,,0.5272,54,50,54
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,30,0.3021,interim,23:11,0.3021,0.4505,0.6292682926829268,-4.25,221.5,,,0.3021,24,38,24
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,33,0.3321,mkt,23:11,0.352,0.2952,0.6292682926829268,-4.25,221.5,,,0.3321,30,31,27
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,44,0.4374,interim_total,23:11,0.5001,0.5417,0.6292682926829268,-4.25,221.5,,,0.4374,41,49,41
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q8,Will any player score 30+?,69,0.6264,stack+props,23:11,0.5646,0.5372,0.6292682926829268,-4.25,221.5,0.7456,,0.686,69,61,75
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q9,Will any player make 5+ threes?,54,0.5384,interim,23:11,0.5384,0.5976,0.6292682926829268,-4.25,221.5,0.3957,,0.5384,54,57,55
+0022600350,TOR @ OKC,2026-12-13T20:30:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:11,0.5904,0.5142,0.6292682926829268,-4.25,221.5,0.6566,,0.5142,51,51,52
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q1,Will the home team win?,52,0.5222,market,23:11,0.4111,0.5208,0.5221932114882506,-1.0,218.0,,,0.5222,53,52,53
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,53,0.5321,stack,23:11,0.5721,0.4792,0.5221932114882506,-1.0,218.0,,,0.5321,53,51,54
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,58,0.5793,stack,23:11,0.5105,0.4964,0.5221932114882506,-1.0,218.0,,,0.5793,61,54,61
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,61,0.6088,interim,23:11,0.6088,0.4662,0.5221932114882506,-1.0,218.0,,,0.6088,65,54,65
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,23,0.2334,interim,23:11,0.2334,0.4505,0.5221932114882506,-1.0,218.0,,,0.2334,16,34,16
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,38,0.3758,mkt,23:11,0.3137,0.2952,0.5221932114882506,-1.0,218.0,,,0.3758,30,34,33
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,41,0.4081,interim_total,23:11,0.5113,0.5417,0.5221932114882506,-1.0,218.0,,,0.4081,37,47,37
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q8,Will any player score 30+?,28,0.3703,stack+props,23:11,0.4873,0.5372,0.5221932114882506,-1.0,218.0,0.1805,,0.2754,28,41,21
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,56,0.5569,interim,23:11,0.5569,0.5976,0.5221932114882506,-1.0,218.0,0.5745,,0.5569,56,58,58
+0022600351,DET @ IND,2026-12-13T22:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:11,0.3591,0.5142,0.5221932114882506,-1.0,218.0,0.3116,,0.5142,51,51,52
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q1,Will the home team win?,22,0.2152,market,23:11,0.2518,0.5208,0.2151675485008818,10.0,226.5,,,0.2152,14,37,14
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,44,0.4379,stack,23:11,0.439,0.4792,0.2151675485008818,10.0,226.5,,,0.4379,44,46,41
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,74,0.7395,stack,23:11,0.7442,0.4964,0.2151675485008818,10.0,226.5,,,0.7395,81,62,81
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,43,0.4251,interim,23:11,0.4251,0.4662,0.2151675485008818,10.0,226.5,,,0.4251,40,45,40
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,64,0.64,interim,23:11,0.64,0.4505,0.2151675485008818,10.0,226.5,,,0.64,69,55,69
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,25,0.2494,mkt,23:11,0.2562,0.2952,0.2151675485008818,10.0,226.5,,,0.2494,30,27,18
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,56,0.5605,interim_total,23:11,0.5894,0.5417,0.2151675485008818,10.0,226.5,,,0.5605,58,55,58
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q8,Will any player score 30+?,32,0.3593,stack+props,23:11,0.4123,0.5372,0.2151675485008818,10.0,226.5,0.2903,,0.3248,32,43,26
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,49,0.4868,interim,23:11,0.4868,0.5976,0.2151675485008818,10.0,226.5,0.4151,,0.4868,49,54,48
+0022600352,HOU @ CHI,2026-12-13T23:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:11,0.3707,0.5142,0.2151675485008818,10.0,226.5,0.2507,,0.5142,51,51,52
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q1,Will the home team win?,71,0.7097,market,23:11,0.8716,0.5208,0.7096774193548387,-6.5,221.0,,,0.7097,78,62,78
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,42,0.4191,stack,23:11,0.3876,0.4792,0.7096774193548387,-6.5,221.0,,,0.4191,42,45,39
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,26,0.2559,stack,23:11,0.3444,0.4964,0.7096774193548387,-6.5,221.0,,,0.2559,18,38,18
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,33,0.3325,interim,23:11,0.3325,0.4662,0.7096774193548387,-6.5,221.0,,,0.3325,27,40,27
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,18,0.1849,interim,23:11,0.1849,0.4505,0.7096774193548387,-6.5,221.0,,,0.1849,11,32,11
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,30,0.3011,mkt,23:11,0.2376,0.2952,0.7096774193548387,-6.5,221.0,,,0.3011,30,30,24
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,42,0.4214,interim_total,23:11,0.4844,0.5417,0.7096774193548387,-6.5,221.0,,,0.4214,39,48,39
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q8,Will any player score 30+?,51,0.6333,stack+props,23:11,0.5255,0.5372,0.7096774193548387,-6.5,221.0,0.3833,,0.5083,51,52,51
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,55,0.5509,interim,23:11,0.5509,0.5976,0.7096774193548387,-6.5,221.0,0.4605,,0.5509,55,57,57
+0022600353,LAC @ SAS,2026-12-14T00:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:11,0.4626,0.5142,0.7096774193548387,-6.5,221.0,0.452,,0.5142,51,51,52
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q1,Will the home team win?,39,0.3861,market,23:11,0.4167,0.5208,0.38613861386138615,4.0,231.5,,,0.3861,34,45,34
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q2,Will 2+ players record a double-double?,48,0.4798,stack,23:11,0.5396,0.4792,0.38613861386138615,4.0,231.5,,,0.4798,48,48,47
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q3,Will the home bench outscore the away bench?,18,0.1836,stack,23:11,0.1947,0.4964,0.38613861386138615,4.0,231.5,,,0.1836,11,34,11
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q4,Will the home team commit more turnovers?,59,0.587,interim,23:11,0.587,0.4662,0.38613861386138615,4.0,231.5,,,0.587,62,53,62
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q5,Will the home team commit more team fouls?,52,0.5211,interim,23:11,0.5211,0.4505,0.38613861386138615,4.0,231.5,,,0.5211,53,49,53
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q6,Will both teams lead at some point in the 4th quarter?,33,0.3271,mkt,23:11,0.313,0.2952,0.38613861386138615,4.0,231.5,,,0.3271,30,31,27
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q7,Will both teams score 25+ in the 1st quarter?,61,0.6056,interim_total,23:11,0.5775,0.5417,0.38613861386138615,4.0,231.5,,,0.6056,65,57,65
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q8,Will any player score 30+?,49,0.5194,stack+props,23:11,0.5903,0.5372,0.38613861386138615,4.0,231.5,0.4687,,0.494,49,52,49
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q9,Will any player make 5+ threes?,57,0.5692,interim,23:11,0.5692,0.5976,0.38613861386138615,4.0,231.5,0.3213,,0.5692,57,58,60
+0022600354,NOP @ SAC,2026-12-14T02:00:00Z,scheduled,False,Q10,Will any player on the losing team score 25+?,51,0.5142,base_season,23:11,0.558,0.5142,0.38613861386138615,4.0,231.5,0.5897,,0.5142,51,51,52

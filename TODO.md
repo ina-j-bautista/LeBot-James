@@ -2,6 +2,13 @@
 
 Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
+## HANDOFF (2026-12-15, ~00:15 Manila) — Phase 8 import + Phase 12 review
+
+- `import-results data/external/lebot_results_all_2026-12-14.csv --replace`: 340 LeBot rows (34 games, US 2026-12-07 to 12-13), RBP total 310.21. The export has tip_utc + full team names; crowd.normalize maps them to the US (ET) date and "AWY @ HOM". Only the LeBot entry is exported, so Ina is scored from the generated `ina` column.
+- `review --date 2026-12-14 --backfill` -> reports/review_2026-12-14.md/.csv. Sources: the run snapshot that reproduces the submission (12-12 is runs/231606, not the predictions file, which is the later Q9-blend re-run). 12-07 is pre-v2: only q10_roll60 backfills there. Ina on 12-08 is recomputed (no ina column then). q9_hybrid backfilled for 12-12/12-13 only (threes props logged) into reports/shadow_backfill/.
+- Result: no shadow near the 100-forecast threshold, nothing promoted, no submitted method changed. Q8 −50.8 = 12-07 v1 model (−32.9) + 12-08 pre-blend (−23.1) + 12-13 (−36.6); the current 50% blend is +13.1 over its 30 forecasts. On 12-13 props were BELOW the model on 5/6 games, so q8_w70 would have lost more (−52.1 vs −36.6); model-only would have lost only −3.4. LeBot Q8 runs ~7 pts low vs the outcome (49 avg vs 56% yes): watch it.
+- Run `review --backfill` weekly after each import (backfill only fills slates without a cached file).
+
 ## HANDOFF (2026-12-08, ~13:45 Manila) — read first
 
 - **Live now** (no shadow week). Tonight = US 2026-12-08: BOS @ ATL (8:00 AM Manila), SAS @ MEM (10:30 AM Manila). Table already given to the user from `predict --date 2026-12-08 --hedge` (13:30 run). Next step: `predict --date 2026-12-08 --late` ~1 h before each tip (free; MEM has Jerome/Coward/Grant Questionable). Don't re-run the main predict just for that (it re-pulls paid odds older than 6 h: ~5 credits).
@@ -10,6 +17,11 @@ Read this together with CLAUDE.md and PLAN.md at the start of a session.
 - **Waiting on the user:** the settled-results CSV path (Phase 8 import + real-crowd scoring of the replay). Not found in the repo or in Downloads. The Forecasters Challenge connector's `list_results` is an alternative: ask before using it.
 - **Daily ingest note:** `ingest` skips the last day on purpose (box-score corrections), so yesterday's games load the day after.
 - **Next work:** Phase 8 import; Q3 injury-adjusted bench; Q4/Q5 referee foul rates (need a source for the ~9 am ET crew assignments) + rest/b2b; props log table + calibrator after ~3 weeks; budget (~462/month vs the 450 guard).
+
+## Q9 decision (2026-12-13, user)
+
+- LeBot Q9 is **model-only** again (`BLEND_QS = {"Q8"}` in predict_v2.py). The 2026-12-12 mean(model, threes props) blend is off: the props union covers only players with a threes line, and on the Dec 13 slate it ran 9–30 pts below the model on 5 of 6 games.
+- The Q9 props estimate is still logged in `mkt_props`. Bring back a props-based Q9 only as the **hybrid** (simulator P(5+) for players without a line), and only after it passes the Phase 12 shadow test (promotion rule in reports/review_<date>.md).
 
 ## Q7 diagnosis (2026-12-12) — revisit after ~150 logged market totals
 

@@ -1,0 +1,11 @@
+date,question,entry,change
+2026-12-08,Q1,both,v2 live: Q1 = market moneyline (fallback interim)
+2026-12-08,Q10,both,Q10 = current-season base rate
+2026-12-10,Q8,LeBot,Q8 = mean(model; player_points props)
+2026-12-10,Q1,Ina,Ina bold-selective 1.4x on Q1/Q3/Q4/Q5/Q7
+2026-12-10,Q3,Ina,Ina bold-selective 1.4x
+2026-12-10,Q4,Ina,Ina bold-selective 1.4x
+2026-12-10,Q5,Ina,Ina bold-selective 1.4x
+2026-12-10,Q7,Ina,Ina bold-selective 1.4x
+2026-12-12,Q9,LeBot,Q9 = mean(model; player_threes props)
+2026-12-13,Q9,LeBot,Q9 back to model only (props blend off until q9_hybrid passes review)

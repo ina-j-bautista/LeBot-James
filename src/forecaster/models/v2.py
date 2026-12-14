@@ -404,10 +404,10 @@ class Production:
         return pd.concat(rows, ignore_index=True)
 
 
-def bold(p) -> np.ndarray:
-    """Push a probability BOLD_FACTOR x further from 50 in log-odds, clipped to [0.03, 0.97]."""
-    return np.clip(1 / (1 + np.exp(-BOLD_FACTOR * calibrate.logit(p))), BOLD_LO, BOLD_HI)
+def bold(p, factor: float = BOLD_FACTOR) -> np.ndarray:
+    """Push a probability `factor` x further from 50 in log-odds, clipped to [0.03, 0.97]."""
+    return np.clip(1 / (1 + np.exp(-factor * calibrate.logit(p))), BOLD_LO, BOLD_HI)
 
 
-def to_bold_int(p) -> np.ndarray:
-    return np.rint(100 * bold(p)).astype(int)
+def to_bold_int(p, factor: float = BOLD_FACTOR) -> np.ndarray:
+    return np.rint(100 * bold(p, factor)).astype(int)

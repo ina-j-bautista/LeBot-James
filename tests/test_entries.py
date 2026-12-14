@@ -10,16 +10,22 @@ def _rows():
                          "mkt_props": [None, None, 0.60, 0.80], "method": ["m"] * 4})
 
 
-def test_q8_q9_are_mean_of_model_and_props_and_model_alone_without_props():
+def test_q8_is_mean_of_model_and_props_and_model_alone_without_props():
     assert pv.props_blend(0.40, 0.60) == 0.5
     assert pv.props_blend(0.40, None) == 0.40
     out = pv.add_entries(_rows()).set_index("question")
     assert out.loc["Q8", "probability"] == 50
-    assert out.loc["Q9", "probability"] == 70          # mean(0.60, 0.80)
-    assert out.loc["Q9", "ina"] == 70                  # Ina takes LeBot's Q9
-    assert out.loc["Q9", "method"] == "m+props"
+    assert out.loc["Q8", "method"] == "m+props"
     no_props = pv.add_entries(_rows().assign(mkt_props=None)).set_index("question")
-    assert no_props.loc["Q9", "probability"] == 60     # model alone without props
+    assert no_props.loc["Q8", "probability"] == 40     # model alone without props
+
+
+def test_q9_is_model_only_even_with_props():
+    out = pv.add_entries(_rows()).set_index("question")
+    assert out.loc["Q9", "probability"] == 60          # props (0.80) ignored, still logged
+    assert out.loc["Q9", "mkt_props"] == 0.80
+    assert out.loc["Q9", "ina"] == 60                  # Ina takes LeBot's Q9
+    assert out.loc["Q9", "method"] == "m"
 
 
 def test_ina_bold_on_q1_base_rate_on_q6_lebot_on_q8():

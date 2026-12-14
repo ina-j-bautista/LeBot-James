@@ -3,9 +3,12 @@
 predict:        schedule + free lines (moneyline/spread) + daily total + props + injury report
                 -> v2 models -> calibration slope -> reports/predictions_<date>.md/.csv
 Two entries (user decision 2026-12-10):
-  LeBot (bot)  honest v2 output; Q8 and Q9 = mean(model, standard-props estimate) when props exist
-               (until a props calibrator exists), else the model alone. Q8 from player_points
-               (NB), Q9 from player_threes (Poisson): user decisions 2026-12-10 and 2026-12-12.
+  LeBot (bot)  honest v2 output; Q8 = mean(model, standard-props estimate) when props exist
+               (until a props calibrator exists), else the model alone. Q8 from player_points (NB):
+               user decision 2026-12-10. Q9 = model alone (user decision 2026-12-13, reverting the
+               2026-12-12 props blend) until the hybrid Q9 (simulator P(5+) for players without a
+               threes line) passes the Phase 12 shadow test. The Q9 props estimate is still logged
+               in mkt_props.
   Ina (hand)   bold-selective: 1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q5/Q7,
                LeBot's value on Q2/Q8/Q9, current-season base rate on Q6/Q10.
   hedged       old hand entry (keep 50% of LeBot's distance from the base rate): CSV only, for Phase 8.
@@ -34,13 +37,13 @@ import pandas as pd
 from forecaster.config import ROOT
 from forecaster.evaluate.base_rates import md_table
 from forecaster.labels.questions import QUESTION_TEXT
-from forecaster.models import interim, v2
+from forecaster.models import interim, shadow, v2
 
 log = logging.getLogger(__name__)
 QS = interim.QS
 LATE_MIN_CHANGE = 3
 PROP_QS = {"q8", "q9", "q10"}
-BLEND_QS = {"Q8", "Q9"}                       # LeBot = mean(model, props) when props exist
+BLEND_QS = {"Q8"}                             # LeBot = mean(model, props) when props exist; Q9 model-only (2026-12-13)
 BOLD_QS = {"q1", "q3", "q4", "q5", "q7"}      # Ina: pushed away from 50
 BASE_QS = {"q6", "q10"}                       # Ina: current-season base rate (others: LeBot)
 DEFAULT_HEDGE = 0.5
@@ -49,7 +52,7 @@ MANILA = "Asia/Manila"
 
 
 def props_blend(p_model: float, p_props) -> float:
-    """LeBot Q8/Q9: average of the model and the standard-props estimate; the model alone without props."""
+    """LeBot Q8 (BLEND_QS): average of the model and the standard-props estimate; the model alone without props."""
     return p_model if p_props is None or pd.isna(p_props) else 0.5 * (p_model + float(p_props))
 
 
@@ -83,7 +86,7 @@ def add_entries(pred: pd.DataFrame, hedge_keep: float | None = None) -> pd.DataF
     if "method" in out:
         out["method"] = [m if not (b and pd.notna(pr)) or str(m).endswith("+props") else f"{m}+props"
                          for m, pr, b in zip(out["method"], props, is_blend)]
-    return out
+    return shadow.add_derived(out)                     # Phase 12 shadow columns (never submitted)
 
 
 def has_tipped(status, tip_utc, now: pd.Timestamp | None = None) -> bool:
@@ -174,15 +177,18 @@ def training_data(con, game_date) -> pd.DataFrame:
     return d[d["game_date"] < pd.Timestamp(game_date)]
 
 
-def sim_probs(con, upcoming: pd.DataFrame, injuries, n_sims: int) -> pd.DataFrame:
+def sim_probs(con, upcoming: pd.DataFrame, injuries, n_sims: int) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
+    """Simulator probabilities per game, plus per-player P(5+ threes) per game (for the q9_hybrid shadow)."""
     from forecaster.models.game import simulate
 
-    rows, cache = [], {}
+    rows, p5, cache = [], {}, {}
     for _, g in upcoming.iterrows():
-        p = simulate(con, int(g["home_team_id"]), int(g["away_team_id"]), g["game_date"], injuries=injuries,
-                     n=n_sims, seed=0, game_id=g["game_id"], cache=cache)   # real id: same-day games never leak
+        p, sims = simulate(con, int(g["home_team_id"]), int(g["away_team_id"]), g["game_date"], injuries=injuries,
+                           n=n_sims, seed=0, game_id=g["game_id"], cache=cache,   # real id: same-day games never leak
+                           return_sims=True)
         rows.append({"game_id": g["game_id"], **{f"p_sim_{q}": p[q] for q in QS}})
-    return pd.DataFrame(rows)
+        p5[g["game_id"]] = shadow.sim_player_p5(sims)
+    return pd.DataFrame(rows), p5
 
 
 def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, cfg, hedge_keep=None,
@@ -195,9 +201,12 @@ def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, 
     prod = v2.Production.fit(train, cfg, str(upcoming["season"].iloc[0]))
     feats = features_for_matchups(con, upcoming)
     feats = v2.attach_market(feats, as_columns(snap))
+    sim_p5 = {}
     if any(c.uses_sim() for c in cfg.values()):
-        feats = feats.merge(sim_probs(con, upcoming, injuries, n_sims), on="game_id", how="left")
+        sp, sim_p5 = sim_probs(con, upcoming, injuries, n_sims)
+        feats = feats.merge(sp, on="game_id", how="left")
     long = prod.predict(feats)
+    roll10 = shadow.roll_rate(train, game_date)
 
     info = upcoming.set_index("game_id")
     rows = []
@@ -214,6 +223,12 @@ def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, 
                "mkt_p_home": m.get("p_home"), "mkt_spread": m.get("home_spread"), "mkt_total": m.get("total"),
                "mkt_props": round(m[f"props_{q}"], 4) if q in PROP_QS and m.get(f"props_{q}") is not None else None,
                "alt_check": round(m[f"alt_{q}"], 4) if q in PROP_QS and m.get(f"alt_{q}") is not None else None}
+        if q == "q9":                                   # Phase 12 shadows that need data (not submitted)
+            hp = shadow.hybrid_props(m.get("threes_detail"), sim_p5.get(r.game_id))
+            row["q9_hybrid_props"] = None if hp is None else round(hp, 4)
+            row["q9_hybrid"] = None if hp is None else int(interim.to_submission(props_blend(float(r.p), hp)))
+        if q == "q10":
+            row["q10_roll60"] = int(interim.to_submission(r.p_base if roll10 is None else roll10))
         rows.append(row)
     return add_entries(pd.DataFrame(rows), hedge_keep)
 
@@ -228,7 +243,7 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
              f"{report_ts if report_ts else 'UNAVAILABLE (check injuries by hand)'} ET. Model v2 tuned "
              f"{meta.get('tuned_at', '?')} on {', '.join(meta.get('tune_seasons', []))} (reports/backtest_v2.md). "
              "Q1 = market moneyline when posted; Q10 (and Q6 without a line) = current-season base rate; "
-             "Q8/Q9 = mean(model, standard props) when props exist. Games that had tipped were not re-priced.", ""]
+             "Q8 = mean(model, standard props) when props exist; Q9 = model alone. Games that had tipped were not re-priced.", ""]
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
     lines += ["## LeBot (bot entry: honest v2, submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), "",
               "## Ina (hand entry: bold-selective)", "",
@@ -264,8 +279,8 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
         t = t.rename(columns={"probability": "LeBot", "ina": "Ina", "p_model": "model"})
         priced = f", priced {first['priced_at']}" if pd.notna(first.get("priced_at")) else ""
         lines += [f"## {game}, tip {first['tip_utc']} ({manila_time(first['tip_utc'])} Manila){note}{priced}", "",
-                  f"Market: {', '.join(mk) if mk else 'no line'}. model = v2 before the Q8/Q9 props blend; "
-                  "mkt_props = standard props via NB/Poisson (used for Q8/Q9; Q10 shown only); alt_check = alternate lines.", "",
+                  f"Market: {', '.join(mk) if mk else 'no line'}. model = v2 before the Q8 props blend; "
+                  "mkt_props = standard props via NB/Poisson (used for Q8; Q9/Q10 shown only); alt_check = alternate lines.", "",
                   md_table(t, fmt="{:.1f}"), ""]
     return "\n".join(lines)
 

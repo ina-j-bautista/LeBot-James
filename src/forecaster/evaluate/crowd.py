@@ -56,7 +56,34 @@ def _key(c: str) -> str:
     return re.sub(r"[^a-z]", "", c.lower())
 
 
+def team_abbr() -> dict[str, str]:
+    from nba_api.stats.static import teams
+
+    out = {t["full_name"]: t["abbreviation"] for t in teams.get_teams()}
+    out["LA Clippers"] = "LAC"
+    return out
+
+
+def derive_game_keys(raw: pd.DataFrame) -> pd.DataFrame:
+    """Contest export with tip_utc + home + away (full team names): add `date` (US date) and `game`
+    ("AWY @ HOM", the predictions-file key). Matches rows to our games by tip date + home/away team.
+    AMBIGUITY: the US date is the tip time in America/New_York (a 00:00 UTC tip is the previous evening),
+    which is the date our predictions files use; tip_date_utc is ignored."""
+    cols = {_key(c): c for c in raw.columns}
+    if not {"tiputc", "home", "away"} <= set(cols):
+        return raw
+    abbr = team_abbr()
+    home, away = raw[cols["home"]].map(abbr), raw[cols["away"]].map(abbr)
+    bad = sorted(set(raw.loc[home.isna(), cols["home"]]) | set(raw.loc[away.isna(), cols["away"]]))
+    if bad:
+        raise ValueError(f"unknown team names: {bad}")
+    tip = pd.to_datetime(raw[cols["tiputc"]], utc=True).dt.tz_convert("America/New_York")
+    drop = [c for c in raw.columns if _key(c) in ("game", "date", "tipdateutc")]
+    return raw.drop(columns=drop).assign(date=tip.dt.date, game=away + " @ " + home)
+
+
 def normalize(raw: pd.DataFrame, source: str = "") -> pd.DataFrame:
+    raw = derive_game_keys(raw)
     cols = {_key(c): c for c in raw.columns}
     out = pd.DataFrame()
     for name, keys in ALIASES.items():
@@ -94,9 +121,14 @@ def crowd_brier(df: pd.DataFrame) -> pd.Series:
     return exact.fillna((df["crowd"] - df["result"]) ** 2)
 
 
-def import_results(con, path: Path) -> int:
+def import_results(con, path: Path, replace: bool = False) -> int:
+    """Load a results CSV. replace=True first deletes every stored row of the entries in the file
+    (for a full export that supersedes earlier partial ones)."""
     df = normalize(pd.read_csv(path), Path(path).name)
     con.execute(TABLE_SQL)
+    if replace:
+        for e in df["entry"].unique():
+            con.execute("DELETE FROM results WHERE entry = ?", [e])
     con.register("_res", df)
     con.execute("INSERT OR REPLACE INTO results (date, game, question, entry, my_prob, crowd, result, rbp, "
                 "multiplier, source, brier, crowd_brier) SELECT date, game, question, entry, my_prob, crowd, result, "

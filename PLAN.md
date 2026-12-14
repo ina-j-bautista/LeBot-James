@@ -126,3 +126,9 @@ No new code. For about one week, run Today each game day, save the predictions, 
 How submission works
 
 Claude Code does not submit. Bring the Phase 7 prediction table into the Claude chat that has the Forecasters Challenge plugin connected, and submit from there after reviewing it.
+
+[~] Phase 12 — Shadow columns + weekly review (built 2026-12-14; first review reports/review_2026-12-14.md)
+
+Goal: test candidate method changes on live slates before submitting them.
+
+Shadow columns (models/shadow.py) are logged next to the live entries and never submitted: q9_hybrid, q8_w30, q8_w70, q10_roll60, ina_b12, ina_b16. `review [--date D] [--backfill]` scores LeBot (submitted), Ina (generated), the current method and every shadow against the real crowd (crowd Brier = brier_score + rbp / 100 from the results export) -> reports/review_<date>.md/.csv. Each slate is matched to the logged pre-tip snapshot that reproduces the submitted LeBot values; --backfill re-creates q9_hybrid for slates with logged threes props. Promotion rule (>= 100 live forecasts, interval or backtest, no other change that week, one per question) is in evaluate/review.py. Method changes go in models/method_changes.csv.
