@@ -93,10 +93,10 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
         if f is not None and len(f):
             r["p_home"] = market.q1_home_win(f, home, away)
             if r["p_home"] is not None:             # a real, fresh moneyline (not a spread or cached fallback)
-                r.update(p_home_ml=r["p_home"], ml_pulled_at=ml_pulled_at)
+                r.update(p_home_ml=r["p_home"], ml_pulled_at=ml_pulled_at, p_source="moneyline")
             r["home_spread"] = home_spread(f, home)
             if r["p_home"] is None and r["home_spread"] is not None:
-                r["p_home"] = spread_to_p(r["home_spread"])
+                r.update(p_home=spread_to_p(r["home_spread"]), p_source="spread")
         out[g["game_id"]] = r
 
     ev_of = {}
@@ -114,7 +114,7 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
             p = cached_h2h(client, game_date, eid, full[int(_row(upcoming, gid)["home_team_id"])],
                            full[int(_row(upcoming, gid)["away_team_id"])])
             if p is not None:
-                out[gid]["p_home"] = p
+                out[gid].update(p_home=p, p_source="cache")
                 notes.append(f"{gid}: moneyline from a cached Odds API h2h pull (not in the free feed)")
 
     try:
@@ -170,7 +170,7 @@ def log_rows(snap: dict[str, dict], upcoming: pd.DataFrame) -> list[dict]:
         if tip is not None and tip.tzinfo is None:
             tip = tip.tz_localize("UTC")
         rows.append({"game_id": g["game_id"], "p_home": r.get("p_home"), "home_spread": r.get("home_spread"),
-                     "total": r.get("total"), "pre_tip": bool(tip is None or now < tip), "source": "live"})
+                     "total": r.get("total"), "pre_tip": bool(tip is None or now < tip), "source": r.get("p_source", "live")})
     return rows
 
 

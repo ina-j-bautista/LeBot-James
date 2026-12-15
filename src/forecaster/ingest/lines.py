@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS market_lines (
     home_spread DOUBLE,       -- negative = home favored
     total DOUBLE,             -- full-game total points (incl. OT, as books settle it)
     pre_tip BOOLEAN,          -- pulled before the scheduled tip
-    source VARCHAR,
+    source VARCHAR,           -- where p_home came from: moneyline / spread / cache; 'live' = not recorded
     PRIMARY KEY (game_id, pulled_at)
 );
 """
@@ -73,31 +73,38 @@ def log_pull(con, rows: list[dict]) -> int:
     return len(rows)
 
 
-CLOSING_COLS = ["date", "game", "p_open", "p_close", "pulled_at"]
+CLOSING_COLS = ["date", "game", "p_open", "p_close", "pulled_at", "p_open_source"]
+OPEN_SOURCES = ("moneyline", "spread", "cache")
 
 
 def save_closing_csv(con, game_date: str, upcoming: pd.DataFrame, snap: dict[str, dict], path: Path) -> int:
-    """predict --late: upsert one row per game (date, game, p_open, p_close, pulled_at) into `path`.
+    """predict --late: upsert one row per game (CLOSING_COLS) into `path`.
 
     p_close = no-vig home moneyline of this pull, pulled_at = its UTC time; each later late run replaces
     them, so the last pre-tip run wins. A game without a fresh moneyline, or pulled after tip, keeps its
     stored row. AMBIGUITY: p_open = the first pre-tip p_home WE logged in market_lines, not the books'
-    own opener."""
+    own opener. p_open and p_open_source (blank when the pull did not record it) are set when the row is
+    first written and never change."""
+    old = pd.read_csv(path) if path.exists() else pd.DataFrame(columns=CLOSING_COLS)
+    old = old.reindex(columns=CLOSING_COLS)         # files from before p_open_source: blank
+    opened = {(r.date, r.game): (r.p_open, r.p_open_source) for r in old.itertuples()}
     rows = []
     for g in upcoming.to_dict("records"):
         r = snap.get(g["game_id"], {})
         p, at = r.get("p_home_ml"), r.get("ml_pulled_at")
         if p is None or (g.get("tip_utc") and at >= pd.to_datetime(g["tip_utc"], utc=True)):
             continue
-        first = con.execute("SELECT p_home FROM market_lines WHERE game_id = ? AND pre_tip AND p_home IS NOT NULL "
+        first = con.execute("SELECT p_home, source FROM market_lines WHERE game_id = ? AND pre_tip AND p_home IS NOT NULL "
                             "ORDER BY pulled_at LIMIT 1", [g["game_id"]]).fetchone()
-        rows.append([str(game_date), f"{g['away_tricode']} @ {g['home_tricode']}",
-                     round(first[0] if first else p, 4), round(p, 4), at.strftime("%Y-%m-%dT%H:%M:%SZ")])
+        p_first, src = first or (p, "moneyline")
+        key = (str(game_date), f"{g['away_tricode']} @ {g['home_tricode']}")
+        p_open, src = opened.get(key, (round(p_first, 4), src if src in OPEN_SOURCES else None))
+        rows.append([*key, p_open, round(p, 4), at.strftime("%Y-%m-%dT%H:%M:%SZ"), src])
     if not rows:
         return 0
     out = pd.DataFrame(rows, columns=CLOSING_COLS)
-    if path.exists():
-        out = pd.concat([pd.read_csv(path), out], ignore_index=True)
+    if len(old):
+        out = pd.concat([old, out], ignore_index=True)
     out = out.drop_duplicates(["date", "game"], keep="last").sort_values(["date", "game"])
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
