@@ -81,6 +81,7 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
     client = client or odds.OddsClient()
     try:
         live = odds.nba_live_lines(game_date)
+        ml_pulled_at = pd.Timestamp.now(tz="UTC").floor("s")
     except Exception as err:
         live = {}
         notes.append(f"free NBA odds feed unavailable: {err}")
@@ -91,6 +92,8 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
         r = {"p_home": None, "home_spread": None, "total": None}
         if f is not None and len(f):
             r["p_home"] = market.q1_home_win(f, home, away)
+            if r["p_home"] is not None:             # a real, fresh moneyline (not a spread or cached fallback)
+                r.update(p_home_ml=r["p_home"], ml_pulled_at=ml_pulled_at)
             r["home_spread"] = home_spread(f, home)
             if r["p_home"] is None and r["home_spread"] is not None:
                 r["p_home"] = spread_to_p(r["home_spread"])

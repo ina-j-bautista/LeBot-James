@@ -399,4 +399,8 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
         late_md = out_dir / f"late_{game_date}_{stamp[:4]}.md"
         late_md.write_text(render_late(ch, game_date, report_ts, notes), encoding="utf-8")
         res.update({"changes": ch, "late_md": late_md, "had_previous": prev is not None})
+        try:
+            lines.save_closing_csv(con, game_date, upcoming, snap, out_dir / "runs" / "closing_lines.csv")
+        except OSError as err:                      # e.g. the CSV is open in Excel: never fail the late run
+            log.warning("closing_lines.csv not saved: %s", err)
     return res

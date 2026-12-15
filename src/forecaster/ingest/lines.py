@@ -11,6 +11,7 @@ market_p(con) returns one row per game: closing line if we have it, else the las
 from __future__ import annotations
 
 import datetime as dt
+from pathlib import Path
 
 import pandas as pd
 
@@ -69,6 +70,37 @@ def log_pull(con, rows: list[dict]) -> int:
     con.executemany("INSERT OR REPLACE INTO market_lines VALUES (?, ?, ?, ?, ?, ?, ?)",
                     [[r["game_id"], now, r.get("p_home"), r.get("home_spread"), r.get("total"),
                       bool(r.get("pre_tip", True)), r.get("source", "live")] for r in rows])
+    return len(rows)
+
+
+CLOSING_COLS = ["date", "game", "p_open", "p_close", "pulled_at"]
+
+
+def save_closing_csv(con, game_date: str, upcoming: pd.DataFrame, snap: dict[str, dict], path: Path) -> int:
+    """predict --late: upsert one row per game (date, game, p_open, p_close, pulled_at) into `path`.
+
+    p_close = no-vig home moneyline of this pull, pulled_at = its UTC time; each later late run replaces
+    them, so the last pre-tip run wins. A game without a fresh moneyline, or pulled after tip, keeps its
+    stored row. AMBIGUITY: p_open = the first pre-tip p_home WE logged in market_lines, not the books'
+    own opener."""
+    rows = []
+    for g in upcoming.to_dict("records"):
+        r = snap.get(g["game_id"], {})
+        p, at = r.get("p_home_ml"), r.get("ml_pulled_at")
+        if p is None or (g.get("tip_utc") and at >= pd.to_datetime(g["tip_utc"], utc=True)):
+            continue
+        first = con.execute("SELECT p_home FROM market_lines WHERE game_id = ? AND pre_tip AND p_home IS NOT NULL "
+                            "ORDER BY pulled_at LIMIT 1", [g["game_id"]]).fetchone()
+        rows.append([str(game_date), f"{g['away_tricode']} @ {g['home_tricode']}",
+                     round(first[0] if first else p, 4), round(p, 4), at.strftime("%Y-%m-%dT%H:%M:%SZ")])
+    if not rows:
+        return 0
+    out = pd.DataFrame(rows, columns=CLOSING_COLS)
+    if path.exists():
+        out = pd.concat([pd.read_csv(path), out], ignore_index=True)
+    out = out.drop_duplicates(["date", "game"], keep="last").sort_values(["date", "game"])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_csv(path, index=False)
     return len(rows)
 
 
