@@ -114,6 +114,8 @@ def frame_from_source(src: dict) -> pd.DataFrame:
     if not src["v2"]:                               # pre-v2 snapshot: only base_rate (for q10_roll60)
         return raw[["game", "question", "base_rate"]].assign(ina_source="not generated (pre-v2 snapshot)")
     logged_ina = pd.to_numeric(raw["ina"], errors="coerce") if "ina" in raw else pd.Series(np.nan, index=raw.index)
+    if "no_push" not in raw and src.get("open_games") is not None:     # logged only from 2026-12-19
+        raw = raw.assign(no_push=raw["game"].isin(src["open_games"]))
     p = add_entries(raw)                            # q9_hybrid / q10_roll60 / q10_game kept as logged
     p["Ina"] = logged_ina.fillna(p["ina"]).to_numpy()
     p["ina_source"] = np.where(logged_ina.notna(), "logged", "recomputed (ina not logged)")
@@ -206,6 +208,8 @@ def assemble(con, results: pd.DataFrame, reports: Path) -> tuple[pd.DataFrame, p
         if src is None:
             info.append({"date": d, "source": "none", "matched": f"0/{len(g)}", "v2": False})
             continue
+        un = reports / f"unsettled_{d}.csv"         # AMBIGUITY: the slate's last run, not always the source run
+        src["open_games"] = set(pd.read_csv(un)["game"]) if un.exists() else None
         p = frame_from_source(src).assign(date=d)
         bf = load_backfill(reports, d)
         if bf is not None:

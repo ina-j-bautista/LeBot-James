@@ -22,7 +22,7 @@ def test_derived_shadows_only_on_their_questions_and_submissions_unchanged():
     assert base.loc["Q8", "q8_w30"] == 46 and base.loc["Q8", "q8_w70"] == 54
     assert base.loc["Q1", "ina_b12"] == 73 and base.loc["Q1", "ina_b16"] == 80   # 73.4, 79.5; 1.4x gives 76.6
     assert pd.isna(base.loc["Q9", "q8_w30"]) and pd.isna(base.loc["Q8", "ina_b12"])
-    assert base.loc["Q8", "probability"] == 50 and base.loc["Q1", "ina"] == 77    # live entries untouched
+    assert base.loc["Q8", "probability"] == 50 and base.loc["Q1", "ina"] == 70    # live entries untouched
 
 
 def test_q5_shift_logged_but_not_submitted():

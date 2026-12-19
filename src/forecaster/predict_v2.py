@@ -9,8 +9,10 @@ Two entries (user decision 2026-12-10):
                2026-12-12 props blend) until the hybrid Q9 (simulator P(5+) for players without a
                threes line) passes the Phase 12 shadow test. The Q9 props estimate is still logged
                in mkt_props.
-  Ina (hand)   bold-selective: 1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q7,
-               LeBot's value on Q2/Q5/Q8/Q9 (Q5 push dropped: user decision 2026-12-17), current-season base rate on Q6/Q10.
+  Ina (hand)   bold-selective (user decision 2026-12-19): further from 50 in log-odds (clipped 3-97), 1.4x on
+               Q2/Q3 and 1.2x on Q4; current-season base rate on Q6; LeBot's value on the rest. No push on
+               any question in a game with a Questionable/Doubtful key player (20+ min or 12+ ppg), nor
+               when the injury report is unavailable (column no_push, logged per game).
   hedged       old hand entry (keep 50% of LeBot's distance from the base rate): CSV only, for Phase 8.
 
 Games that have tipped (status not scheduled, or tip time passed) are never re-priced: no odds pull,
@@ -44,8 +46,8 @@ QS = interim.QS
 LATE_MIN_CHANGE = 3
 PROP_QS = {"q8", "q9", "q10"}
 BLEND_QS = {"Q8"}                             # LeBot = mean(model, props) when props exist; Q9 model-only (2026-12-13)
-BOLD_QS = {"q1", "q3", "q4", "q7"}            # Ina: pushed away from 50 (Q5 removed 2026-12-17)
-BASE_QS = {"q6", "q10"}                       # Ina: current-season base rate (others: LeBot)
+BOLD_FACTORS = {"q2": 1.4, "q3": 1.4, "q4": 1.2}   # Ina: log-odds push away from 50 (2026-12-19)
+BASE_QS = {"q6"}                              # Ina: current-season base rate (others: LeBot)
 DEFAULT_HEDGE = 0.5
 ENTRIES = {"probability": "LeBot", "ina": "Ina"}
 MANILA = "Asia/Manila"
@@ -56,13 +58,20 @@ def props_blend(p_model: float, p_props) -> float:
     return p_model if p_props is None or pd.isna(p_props) else 0.5 * (p_model + float(p_props))
 
 
-def ina_value(q: str, p_lebot: float, p_base: float) -> int:
+def ina_value(q: str, p_lebot: float, p_base: float, no_push: bool = False) -> int:
     q = q.lower()
-    if q in BOLD_QS:
-        return int(v2.to_bold_int(p_lebot))
+    if q in BOLD_FACTORS and not no_push:
+        return int(v2.to_bold_int(p_lebot, BOLD_FACTORS[q]))
     if q in BASE_QS:
         return int(interim.to_submission(p_base))
     return int(interim.to_submission(p_lebot))
+
+
+def push_blocked(pred: pd.DataFrame) -> list[bool]:
+    """The no_push column as booleans (also after a CSV round trip); missing = push allowed."""
+    if "no_push" not in pred:
+        return [False] * len(pred)
+    return [str(v).lower() in {"true", "1", "1.0"} for v in pred["no_push"]]
 
 
 def add_entries(pred: pd.DataFrame, hedge_keep: float | None = None) -> pd.DataFrame:
@@ -80,7 +89,7 @@ def add_entries(pred: pd.DataFrame, hedge_keep: float | None = None) -> pd.DataF
     out["p_model"] = pm.round(4)
     out["p_lebot"] = np.round(p_lebot, 4)
     out["probability"] = [int(interim.to_submission(p)) for p in p_lebot]
-    out["ina"] = [ina_value(q, p, b) for q, p, b in zip(out["question"], p_lebot, out["base_rate"])]
+    out["ina"] = [ina_value(q, p, b, n) for q, p, b, n in zip(out["question"], p_lebot, out["base_rate"], push_blocked(out))]
     out["hedged"] = [int(interim.to_submission(b + keep * (p - b))) for p, b in zip(p_lebot, out["base_rate"])]
     out["bold"] = [int(v2.to_bold_int(p)) for p in p_lebot]
     if "method" in out:
@@ -240,6 +249,12 @@ def _entry(pred: pd.DataFrame, col: str) -> pd.DataFrame:
     return pred.pivot(index="game", columns="question", values=col)[[q.upper() for q in QS]]
 
 
+def no_push_line(pred) -> str:
+    games = pred.loc[push_blocked(pred), "game"].drop_duplicates()
+    return ("No push (Questionable/Doubtful key player, or no injury report): "
+            + (", ".join(games) if len(games) else "none") + ".")
+
+
 def q10_shadow_lines(pred) -> list[str]:
     """Q10 submitted vs the q10_game shadow, one row per game (empty when the run logged no q10_game)."""
     if "q10_game" not in pred or pred["q10_game"].isna().all():
@@ -261,8 +276,8 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
     lines += ["## LeBot (bot entry: honest v2, submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), "",
               "## Ina (hand entry: bold-selective)", "",
-              "1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q7; LeBot on Q2/Q5/Q8/Q9; "
-              "current-season base rate on Q6/Q10. (The old hedged entry is in the CSV only.)", "",
+              "Further from 50 in log-odds (clipped 3-97): 1.4x on Q2/Q3, 1.2x on Q4; current-season base rate on "
+              "Q6; LeBot on the rest. (The old hedged entry is in the CSV only.)", "", no_push_line(pred), "",
               md_table(_entry(pred, "ina"), fmt="{:.0f}"), ""]
     if show_bold:
         lines += ["## Bold on every question (1.4x, clipped 3-97; NOT an entry)", "",
@@ -322,7 +337,7 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
     from forecaster import market_live
     from forecaster.features.build import build_features_table
     from forecaster.ingest import lines
-    from forecaster.ingest.injuries import injury_flags, latest_report
+    from forecaster.ingest.injuries import injury_flags, latest_report, open_key_players
     from forecaster.ingest.schedule import games_on
     from forecaster.labels.build import build_labels
     from forecaster.predict_sim import unsettled_players
@@ -350,12 +365,13 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
     if len(upcoming):
         build_labels(con)
         build_features_table(con)
-        injuries, flags = None, None
+        injuries, flags, open_games = None, None, None
         if use_injuries:
             try:
                 report_ts, report = latest_report()
                 injuries = dict(zip(report["Player Name"], report["Current Status"])) if len(report) else {}
                 flags = injury_flags(con, report, upcoming, upcoming["season"].iloc[0])
+                open_games = set(open_key_players(con, report, upcoming, upcoming["season"].iloc[0])["game_id"])
             except Exception as err:
                 log.warning("injury report unavailable: %s", err)
         snap, mnotes = market_live.snapshot(con, game_date, upcoming, cached_only=late, alt_check=alt_check)
@@ -363,6 +379,9 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
         lines.log_pull(con, market_live.log_rows(snap, upcoming))
         train = training_data(con, game_date)
         new = predict_games(con, upcoming, snap, injuries, cfg, hedge_keep, n_sims, train=train)
+        # AMBIGUITY: without an injury report we cannot tell who is Questionable, so nothing is pushed
+        new["no_push"] = True if open_games is None else new["game_id"].isin(open_games)
+        new = add_entries(new, hedge_keep)
         unsettled = unsettled_players(flags) if use_injuries and report_ts else None
         detail = [d.assign(game=f"{g['away_tricode']} @ {g['home_tricode']}")
                   for _, g in upcoming.iterrows() if (d := snap.get(g["game_id"], {}).get("props_detail")) is not None]

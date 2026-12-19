@@ -57,3 +57,28 @@ def test_fetch_timeout_abandons_a_hung_call():
     assert time.perf_counter() - t < 2
     with pytest.raises(ValueError):
         _with_timeout(lambda: int("x"), timeout=1)
+
+
+def test_open_key_players_any_questionable_or_doubtful_key_player(monkeypatch):
+    import pandas as pd
+    from forecaster.ingest import injuries as inj
+
+    stats = pd.DataFrame({"player_name": ["Long Out", "Bench Guy", "Minutes Only", "Star Out"],
+                          "mpg": [30.0, 12.0, 20.0, 35.0], "ppg": [20.0, 5.0, 4.0, 25.0]})
+
+    class Con:
+        def execute(self, *a):
+            return self
+
+        def fetchdf(self):
+            return stats.copy()
+
+    monkeypatch.setattr(inj, "team_ids_by_name", lambda: {"Aces": 1, "Bees": 2, "Cats": 3, "Dogs": 4})
+    up = pd.DataFrame({"game_id": ["g1", "g2"], "home_team_id": [1, 3], "away_team_id": [2, 4]})
+    rep = pd.DataFrame({"Team": ["Aces", "Bees", "Cats", "Dogs"],
+                        "Player Name": ["Out, Long", "Guy, Bench", "Out, Star", "Only, Minutes"],
+                        "Current Status": ["Doubtful", "Questionable", "Out", "Questionable"]})
+    got = inj.open_key_players(Con(), rep, up, "2026-27")
+    assert got["player"].tolist() == ["Out, Long", "Only, Minutes"]      # bench and Out players don't count
+    assert got["game_id"].tolist() == ["g1", "g2"]
+    assert inj.open_key_players(Con(), rep.iloc[2:3], up, "2026-27").empty

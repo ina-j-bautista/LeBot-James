@@ -134,6 +134,9 @@ GROUP BY p.team_id, p.player_id, p.player_name
 """
 
 
+OPEN_STATUSES = {"Questionable", "Doubtful"}
+
+
 def classify(status: str, gp: int, gp_last10: int, team_last10: int, mpg: float, ppg: float) -> str | None:
     """'new absence' | 'possible return' | None (minor or already reflected in team stats)."""
     significant = (mpg or 0) >= KEY_MPG or (ppg or 0) >= KEY_PPG
@@ -159,6 +162,31 @@ def affected_questions(r) -> str:
     if (r["fg3m_pg"] or 0) >= 2.5:
         qs.append("Q9")
     return " ".join(qs)
+
+
+def is_key(mpg, ppg) -> bool:
+    """Key player: KEY_MPG+ minutes or KEY_PPG+ points per game this season."""
+    return any(pd.notna(v) and v >= lim for v, lim in ((mpg, KEY_MPG), (ppg, KEY_PPG)))
+
+
+def open_key_players(con, report: pd.DataFrame, upcoming: pd.DataFrame, season: str) -> pd.DataFrame:
+    """game_id, player, status for EVERY key player listed Questionable or Doubtful. Wider than injury_flags,
+    which skips statuses the team's recent games already reflect (e.g. a long-absent star listed Doubtful)."""
+    cols = ["game_id", "player", "status"]
+    rep = report[report["Current Status"].isin(OPEN_STATUSES)] if len(report) else report
+    if rep.empty:
+        return pd.DataFrame(columns=cols)
+    game_of = {**dict(zip(upcoming["home_team_id"], upcoming["game_id"])),
+               **dict(zip(upcoming["away_team_id"], upcoming["game_id"]))}
+    rep = rep.assign(team_id=rep["Team"].map(team_ids_by_name()), key=rep["Player Name"].map(norm_name))
+    stats = con.execute(PLAYER_SEASON_SQL, [season]).fetchdf()
+    stats["key"] = stats["player_name"].map(norm_name)
+    # AMBIGUITY: averages come from the player's season over all teams, so a just-traded player still counts
+    by_key = stats.groupby("key")[["mpg", "ppg"]].max()
+    rows = [{"game_id": game_of[r.team_id], "player": r.player, "status": r.status}
+            for r in rep.rename(columns={"Player Name": "player", "Current Status": "status"}).itertuples()
+            if r.team_id in game_of and r.key in by_key.index and is_key(*by_key.loc[r.key, ["mpg", "ppg"]])]
+    return pd.DataFrame(rows, columns=cols)
 
 
 def injury_flags(con, report: pd.DataFrame, upcoming: pd.DataFrame, season: str) -> pd.DataFrame:

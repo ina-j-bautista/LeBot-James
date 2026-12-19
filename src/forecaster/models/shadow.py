@@ -16,8 +16,9 @@ and flags one per question for promotion when the rule in evaluate/review.py is 
                Backtest: `backtest-q10` -> reports/backtest_q10_game.md.
   q8_w30/w70   LeBot Q8 with 30% / 70% weight on the props estimate (live: 50%). Model alone without props.
   q5_shift     LeBot Q5 shifted up by +0.5 in log-odds (45 -> 57): live Q5 ran low (2026-12-17 review).
-  ina_b12/b16  Q1/Q3/Q4/Q5/Q7 pushed 1.2x / 1.6x from 50 in log-odds, clipped 3-97 (live Ina: 1.4x, and no
-               push on Q5 since 2026-12-17; Q5 stays here to keep testing a push against none).
+  ina_b12/b16  Q1/Q3/Q4/Q5/Q7 pushed 1.2x / 1.6x from 50 in log-odds, clipped 3-97 whatever the
+               injury report says. Live Ina since 2026-12-19: 1.4x on Q2/Q3, 1.2x on Q4, no push on
+               Q1/Q5/Q7, so on those three this tests a push against none.
 
 q8_w*, q5_shift, ina_b* and q10_roll60 depend only on logged pre-tip inputs (p_model, mkt_props, p_lebot, labels
 before the slate), so `review` fills them in for older prediction files too. q9_hybrid and q10_game
@@ -34,7 +35,7 @@ import pandas as pd
 from forecaster.models import interim, v2
 from forecaster.models.market import any_of
 
-BOLD_QS = ("Q1", "Q3", "Q4", "Q5", "Q7")      # ina_b12 / ina_b16 (live: predict_v2.BOLD_QS, no Q5)
+BOLD_QS = ("Q1", "Q3", "Q4", "Q5", "Q7")      # ina_b12 / ina_b16 (live: predict_v2.BOLD_FACTORS)
 Q5_SHIFT = 0.5                                 # log-odds
 ROLL_DAYS, ROLL_MIN_GAMES = 60, 100
 
