@@ -17,7 +17,7 @@ and flags one per question for promotion when the rule in evaluate/review.py is 
   q8_w30/w70   LeBot Q8 with 30% / 70% weight on the props estimate (live: 50%). Model alone without props.
   q5_shift     LeBot Q5 shifted up by +0.5 in log-odds (45 -> 57): live Q5 ran low (2026-12-17 review).
   ina_b12/b16  Q1/Q3/Q4/Q5/Q7 pushed 1.2x / 1.6x from 50 in log-odds, clipped 3-97 whatever the
-               injury report says. Live Ina since 2026-12-19: 1.4x on Q2/Q3, 1.2x on Q4, no push on
+               injury report says. Live Ina since 2026-12-19: 1.4x on Q3, 1.2x on Q4, no push on
                Q1/Q5/Q7, so on those three this tests a push against none.
 
 q8_w*, q5_shift, ina_b* and q10_roll60 depend only on logged pre-tip inputs (p_model, mkt_props, p_lebot, labels

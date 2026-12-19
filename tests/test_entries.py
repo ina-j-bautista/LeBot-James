@@ -34,19 +34,19 @@ def _all_questions(p=0.70):
                          "p_model": p, "base_rate": 0.30, "mkt_props": None, "method": "m"})
 
 
-def test_ina_pushes_q2_q3_q4_base_rate_on_q6_lebot_on_the_rest():
+def test_ina_pushes_q3_q4_base_rate_on_q6_lebot_on_the_rest():
     out = pv.add_entries(_all_questions()).set_index("question")
-    assert out.loc["Q2", "ina"] == 77 and out.loc["Q3", "ina"] == 77   # logit(.7) * 1.4 -> 0.766
+    assert out.loc["Q3", "ina"] == 77   # logit(.7) * 1.4 -> 0.766
     assert out.loc["Q4", "ina"] == 73                                  # * 1.2 -> 0.734
     assert out.loc["Q6", "ina"] == 30                                  # current-season base rate
-    rest = out.loc[["Q1", "Q5", "Q7", "Q8", "Q9", "Q10"]]
+    rest = out.loc[["Q1", "Q2", "Q5", "Q7", "Q8", "Q9", "Q10"]]
     assert (rest["ina"] == rest["probability"]).all()
     assert (out["probability"] == 70).all()                            # LeBot unchanged
 
 
 def test_ina_push_clipped_3_97():
     hi, lo = (pv.add_entries(_all_questions(p)).set_index("question") for p in (0.96, 0.04))
-    assert hi.loc["Q2", "ina"] == 97 and lo.loc["Q3", "ina"] == 3
+    assert hi.loc["Q3", "ina"] == 97 and lo.loc["Q3", "ina"] == 3
 
 
 def test_no_push_game_gives_lebot_numbers_and_survives_csv(tmp_path):
@@ -57,7 +57,7 @@ def test_no_push_game_gives_lebot_numbers_and_survives_csv(tmp_path):
     for d in (out, pv.add_entries(pd.read_csv(f))):
         d = d.set_index(["game_id", "question"])
         assert [d.loc[("g", q), "ina"] for q in ("Q2", "Q3", "Q4", "Q6")] == [70, 70, 70, 30]
-        assert d.loc[("h", "Q2"), "ina"] == 77
+        assert d.loc[("h", "Q3"), "ina"] == 77
 
 
 def test_add_entries_is_idempotent():

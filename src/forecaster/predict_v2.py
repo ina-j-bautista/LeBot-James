@@ -10,7 +10,7 @@ Two entries (user decision 2026-12-10):
                threes line) passes the Phase 12 shadow test. The Q9 props estimate is still logged
                in mkt_props.
   Ina (hand)   bold-selective (user decision 2026-12-19): further from 50 in log-odds (clipped 3-97), 1.4x on
-               Q2/Q3 and 1.2x on Q4; current-season base rate on Q6; LeBot's value on the rest. No push on
+               Q3 and 1.2x on Q4; current-season base rate on Q6; LeBot's value on the rest. No push on
                any question in a game with a Questionable/Doubtful key player (20+ min or 12+ ppg), nor
                when the injury report is unavailable (column no_push, logged per game).
   hedged       old hand entry (keep 50% of LeBot's distance from the base rate): CSV only, for Phase 8.
@@ -46,7 +46,7 @@ QS = interim.QS
 LATE_MIN_CHANGE = 3
 PROP_QS = {"q8", "q9", "q10"}
 BLEND_QS = {"Q8"}                             # LeBot = mean(model, props) when props exist; Q9 model-only (2026-12-13)
-BOLD_FACTORS = {"q2": 1.4, "q3": 1.4, "q4": 1.2}   # Ina: log-odds push away from 50 (2026-12-19)
+BOLD_FACTORS = {"q3": 1.4, "q4": 1.2}   # Ina: log-odds push away from 50 (2026-12-19)
 BASE_QS = {"q6"}                              # Ina: current-season base rate (others: LeBot)
 DEFAULT_HEDGE = 0.5
 ENTRIES = {"probability": "LeBot", "ina": "Ina"}
@@ -276,7 +276,7 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
     lines += ["## LeBot (bot entry: honest v2, submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), "",
               "## Ina (hand entry: bold-selective)", "",
-              "Further from 50 in log-odds (clipped 3-97): 1.4x on Q2/Q3, 1.2x on Q4; current-season base rate on "
+              "Further from 50 in log-odds (clipped 3-97): 1.4x on Q3, 1.2x on Q4; current-season base rate on "
               "Q6; LeBot on the rest. (The old hedged entry is in the CSV only.)", "", no_push_line(pred), "",
               md_table(_entry(pred, "ina"), fmt="{:.0f}"), ""]
     if show_bold:

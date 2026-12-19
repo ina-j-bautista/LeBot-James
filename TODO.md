@@ -4,8 +4,8 @@ Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
 ## Ina bold rules (2026-12-19, user)
 
-- Ina: 1.4x log-odds on Q2/Q3, 1.2x on Q4 (clip 3-97); Q6 = base rate; Q1/Q5/Q7/Q8/Q9/Q10 = LeBot. No push on any question when the game has a Questionable/Doubtful key player (20+ min or 12+ ppg), or when there is no injury report. Logged as `no_push`; `injuries.open_key_players` applies the rule (wider than the "re-run before tip" list).
-- LeBot Q2/Q3 slope check (scripts/slope_q2_q3.py -> reports/slope_q2_q3.md): best factor ~1 on both, no out-of-sample gain. LeBot unchanged.
+- Ina: 1.4x log-odds on Q3, 1.2x on Q4 (clip 3-97); Q6 = base rate; Q1/Q2/Q5/Q7/Q8/Q9/Q10 = LeBot. No push on any question when the game has a Questionable/Doubtful key player (20+ min or 12+ ppg), or when there is no injury report. Logged as `no_push`; `injuries.open_key_players` applies the rule (wider than the "re-run before tip" list).
+- LeBot Q2/Q3 slope check (scripts/slope_q2_q3.py -> reports/slope_q2_q3.md): best factor ~1 on both, no out-of-sample gain. LeBot unchanged. The same report shows 1.4x on Q2 losing in both seasons, so the user dropped the Q2 push the same day.
 
 ## q10_game shadow (2026-12-19, user)
 
