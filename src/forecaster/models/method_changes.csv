@@ -9,3 +9,4 @@ date,question,entry,change
 2026-12-10,Q7,Ina,Ina bold-selective 1.4x
 2026-12-12,Q9,LeBot,Q9 = mean(model; player_threes props)
 2026-12-13,Q9,LeBot,Q9 back to model only (props blend off until q9_hybrid passes review)
+2026-12-17,Q5,Ina,Ina Q5 = LeBot (1.4x push removed)

@@ -99,3 +99,14 @@ def test_score_table_all_row_excludes_shadows():
     t = review.score_table(m)
     assert set(t.loc[t["Q"] == "all", "column"]) == {"LeBot", "lebot_now"}
     assert set(t.loc[t["Q"] == "Q8", "column"]) >= {"q8_w30", "q8_w70"}
+
+
+def test_q10_game_needs_its_backtest(monkeypatch):
+    from dataclasses import replace
+    from forecaster.models import shadow
+    m = _markets(150).assign(question="Q10", q10_game=lambda d: d["q8_w30"])
+    s = replace(shadow.BY_NAME["q10_game"], backtest_agrees=False)
+    monkeypatch.setattr(shadow, "SHADOWS", (s,))
+    assert review.promotion_table(m, _changes(), "2026-12-30")["verdict"][0] == "no: did not win its backtest"
+    monkeypatch.setattr(shadow, "SHADOWS", (replace(s, backtest_agrees=True),))
+    assert review.promotion_table(m, _changes(), "2026-12-30")["verdict"][0] == "promote"

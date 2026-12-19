@@ -2,6 +2,17 @@
 
 Read this together with CLAUDE.md and PLAN.md at the start of a session.
 
+## q10_game shadow (2026-12-19, user)
+
+- New shadow `q10_game` = simulator P(losing team's top scorer has 25+), logged every game from 2026-12-19, never submitted. LeBot and Ina Q10 stay at the current-season base rate. No backfill for earlier slates.
+- Backtest (`backtest-q10` -> reports/backtest_q10_game.md; run `backtest` first to simulate new games): 1,465 games, Brier 0.2514 vs 0.2506 for the base rate, diff -0.0008 (95% CI -0.0058 to +0.0042). **Not a win**, so `backtest_agrees=False`, and `needs_backtest=True` blocks promotion whatever the live result.
+- It runs high: mean 60% vs 53% actual. Diagnostic only, chosen after seeing the result: a walk-forward intercept shift gave +0.0071 in 2025-26 but -0.0061 in 2026-27.
+
+## Q5 changes (2026-12-17, user)
+
+- Ina Q5 = LeBot Q5: the 1.4x push is off for Q5 (still on Q1/Q3/Q4/Q7). On 54 settled Q5 forecasts the push cost 44.8 points vs no push.
+- New shadow `q5_shift` = LeBot Q5 +0.5 in log-odds, logged every game, never submitted. The box scores do not back it yet: see the Yes rates from `labels.q5`.
+
 ## HANDOFF (2026-12-15, ~00:15 Manila) — Phase 8 import + Phase 12 review
 
 - `import-results data/external/lebot_results_all_2026-12-14.csv --replace`: 340 LeBot rows (34 games, US 2026-12-07 to 12-13), RBP total 310.21. The export has tip_utc + full team names; crowd.normalize maps them to the US (ET) date and "AWY @ HOM". Only the LeBot entry is exported, so Ina is scored from the generated `ina` column.

@@ -77,6 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     b2.add_argument("--holdout", action="store_true", help="score the frozen model on 2026-27 (once)")
     b2.add_argument("--force", action="store_true", help="with --holdout: allow a repeat")
 
+    sub.add_parser("backtest-q10", help="q10_game shadow vs the Q10 base rate on stored simulations -> "
+                   "reports/backtest_q10_game.md (run `backtest` first to simulate new games)")
     sub.add_parser("closing-lines", help="load the Mendeley closing moneylines into DuckDB (closing_lines)")
 
     rv = sub.add_parser("review", help="Phase 12: score live + shadow columns vs the real crowd -> reports/review_<date>.md")
@@ -312,6 +314,14 @@ def main(argv: list[str] | None = None) -> int:
         backtest.finalize(rows, ev["choices"])
         print(ev["summary"].round(4).to_string())
         print(f"wrote {backtest.write_report(ev, args.start)}")
+        return 0
+    if args.command == "backtest-q10":
+        from forecaster.evaluate import q10_backtest
+
+        res = q10_backtest.run(con)
+        print(res["summary"].round(4).to_string(index=False))
+        print(res["calibration"].round(4).to_string(index=False))
+        print(f"wrote {res['path']}")
         return 0
     if args.command == "closing-lines":
         from forecaster.ingest.lines import load_closing

@@ -9,8 +9,8 @@ Two entries (user decision 2026-12-10):
                2026-12-12 props blend) until the hybrid Q9 (simulator P(5+) for players without a
                threes line) passes the Phase 12 shadow test. The Q9 props estimate is still logged
                in mkt_props.
-  Ina (hand)   bold-selective: 1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q5/Q7,
-               LeBot's value on Q2/Q8/Q9, current-season base rate on Q6/Q10.
+  Ina (hand)   bold-selective: 1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q7,
+               LeBot's value on Q2/Q5/Q8/Q9 (Q5 push dropped: user decision 2026-12-17), current-season base rate on Q6/Q10.
   hedged       old hand entry (keep 50% of LeBot's distance from the base rate): CSV only, for Phase 8.
 
 Games that have tipped (status not scheduled, or tip time passed) are never re-priced: no odds pull,
@@ -44,7 +44,7 @@ QS = interim.QS
 LATE_MIN_CHANGE = 3
 PROP_QS = {"q8", "q9", "q10"}
 BLEND_QS = {"Q8"}                             # LeBot = mean(model, props) when props exist; Q9 model-only (2026-12-13)
-BOLD_QS = {"q1", "q3", "q4", "q5", "q7"}      # Ina: pushed away from 50
+BOLD_QS = {"q1", "q3", "q4", "q7"}            # Ina: pushed away from 50 (Q5 removed 2026-12-17)
 BASE_QS = {"q6", "q10"}                       # Ina: current-season base rate (others: LeBot)
 DEFAULT_HEDGE = 0.5
 ENTRIES = {"probability": "LeBot", "ina": "Ina"}
@@ -201,10 +201,11 @@ def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, 
     prod = v2.Production.fit(train, cfg, str(upcoming["season"].iloc[0]))
     feats = features_for_matchups(con, upcoming)
     feats = v2.attach_market(feats, as_columns(snap))
-    sim_p5 = {}
+    sim_p5, sim_q10 = {}, {}
     if any(c.uses_sim() for c in cfg.values()):
         sp, sim_p5 = sim_probs(con, upcoming, injuries, n_sims)
         feats = feats.merge(sp, on="game_id", how="left")
+        sim_q10 = dict(zip(sp["game_id"], sp["p_sim_q10"]))
     long = prod.predict(feats)
     roll10 = shadow.roll_rate(train, game_date)
 
@@ -229,12 +230,25 @@ def predict_games(con, upcoming: pd.DataFrame, snap: dict[str, dict], injuries, 
             row["q9_hybrid"] = None if hp is None else int(interim.to_submission(props_blend(float(r.p), hp)))
         if q == "q10":
             row["q10_roll60"] = int(interim.to_submission(r.p_base if roll10 is None else roll10))
+            ps = sim_q10.get(r.game_id)
+            row["q10_game"] = None if ps is None or pd.isna(ps) else int(interim.to_submission(ps))
         rows.append(row)
     return add_entries(pd.DataFrame(rows), hedge_keep)
 
 
 def _entry(pred: pd.DataFrame, col: str) -> pd.DataFrame:
     return pred.pivot(index="game", columns="question", values=col)[[q.upper() for q in QS]]
+
+
+def q10_shadow_lines(pred) -> list[str]:
+    """Q10 submitted vs the q10_game shadow, one row per game (empty when the run logged no q10_game)."""
+    if "q10_game" not in pred or pred["q10_game"].isna().all():
+        return []
+    t = pred[pred["question"] == "Q10"][["game", "probability", "q10_game"]]
+    t = t.assign(difference=t["q10_game"] - t["probability"]).rename(
+        columns={"probability": "base rate (submitted)", "q10_game": "q10_game (shadow)"})
+    return ["## Q10 shadow (NOT submitted)", "", "q10_game = share of simulated games where the losing team's top "
+            "scorer has 25+. Logged to be scored by `review`.", "", md_table(t, fmt="{:.0f}", index=False), ""]
 
 
 def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, show_bold: bool = False) -> str:
@@ -247,12 +261,13 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
     lines += [f"- {n}" for n in notes] + ([""] if notes else [])
     lines += ["## LeBot (bot entry: honest v2, submit as-is)", "", md_table(_entry(pred, "probability"), fmt="{:.0f}"), "",
               "## Ina (hand entry: bold-selective)", "",
-              "1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q5/Q7; LeBot on Q2/Q8/Q9; "
+              "1.4x further from 50 in log-odds (clipped 3-97) on Q1/Q3/Q4/Q7; LeBot on Q2/Q5/Q8/Q9; "
               "current-season base rate on Q6/Q10. (The old hedged entry is in the CSV only.)", "",
               md_table(_entry(pred, "ina"), fmt="{:.0f}"), ""]
     if show_bold:
         lines += ["## Bold on every question (1.4x, clipped 3-97; NOT an entry)", "",
                   md_table(_entry(pred, "bold"), fmt="{:.0f}"), ""]
+    lines += q10_shadow_lines(pred)
     lines += ["## Re-run before tip?", ""]
     if unsettled is None:
         lines += ["Injury report unavailable.", ""]

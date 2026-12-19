@@ -10,12 +10,18 @@ and flags one per question for promotion when the rule in evaluate/review.py is 
                q9_hybrid_props (0-1, diagnostic, not scored).
   q10_roll60   Q10 Yes rate over labeled games in the 60 days before the slate (current-season base
                rate when fewer than 100 games).
+  q10_game     Q10 from the game simulator: the share of simulated games in which the losing team's top scorer
+               has 25+ (points and result are drawn together, so the drop in a loss is built in). Uses the
+               same injury play probabilities as Q8. Raw share: no market win probability, no props.
+               Backtest: `backtest-q10` -> reports/backtest_q10_game.md.
   q8_w30/w70   LeBot Q8 with 30% / 70% weight on the props estimate (live: 50%). Model alone without props.
-  ina_b12/b16  Ina's bold questions pushed 1.2x / 1.6x from 50 in log-odds (live: 1.4x), clipped 3-97.
+  q5_shift     LeBot Q5 shifted up by +0.5 in log-odds (45 -> 57): live Q5 ran low (2026-12-17 review).
+  ina_b12/b16  Q1/Q3/Q4/Q5/Q7 pushed 1.2x / 1.6x from 50 in log-odds, clipped 3-97 (live Ina: 1.4x, and no
+               push on Q5 since 2026-12-17; Q5 stays here to keep testing a push against none).
 
-q8_w*, ina_b* and q10_roll60 depend only on logged pre-tip inputs (p_model, mkt_props, p_lebot, labels
-before the slate), so `review` fills them in for older prediction files too. q9_hybrid needs the
-simulator's per-player threes and exists only from the runs that logged it.
+q8_w*, q5_shift, ina_b* and q10_roll60 depend only on logged pre-tip inputs (p_model, mkt_props, p_lebot, labels
+before the slate), so `review` fills them in for older prediction files too. q9_hybrid and q10_game
+need the simulator and exist only from the runs that logged them.
 """
 
 from __future__ import annotations
@@ -28,7 +34,8 @@ import pandas as pd
 from forecaster.models import interim, v2
 from forecaster.models.market import any_of
 
-BOLD_QS = ("Q1", "Q3", "Q4", "Q5", "Q7")      # Ina's bold questions (predict_v2.BOLD_QS)
+BOLD_QS = ("Q1", "Q3", "Q4", "Q5", "Q7")      # ina_b12 / ina_b16 (live: predict_v2.BOLD_QS, no Q5)
+Q5_SHIFT = 0.5                                 # log-odds
 ROLL_DAYS, ROLL_MIN_GAMES = 60, 100
 
 
@@ -39,13 +46,16 @@ class Shadow:
     baseline: str              # predictions column of the live method it competes with
     what: str
     backtest_agrees: bool = False   # set True only after a walk-forward backtest agrees (promotion rule)
+    needs_backtest: bool = False    # True: no promotion without backtest_agrees, however good the live interval
 
 
 SHADOWS = (
     Shadow("q9_hybrid", ("Q9",), "probability", "mean(model, props P(5+) with simulator P(5+) for players without a line)"),
     Shadow("q10_roll60", ("Q10",), "probability", "60-day rolling Q10 base rate"),
+    Shadow("q10_game", ("Q10",), "probability", "simulator P(losing team's top scorer has 25+)", needs_backtest=True),
     Shadow("q8_w30", ("Q8",), "probability", "Q8 props weight 30%"),
     Shadow("q8_w70", ("Q8",), "probability", "Q8 props weight 70%"),
+    Shadow("q5_shift", ("Q5",), "probability", "LeBot Q5 +0.5 in log-odds"),
     Shadow("ina_b12", BOLD_QS, "ina", "Ina bold 1.2x"),
     Shadow("ina_b16", BOLD_QS, "ina", "Ina bold 1.6x"),
 )
@@ -58,12 +68,18 @@ def props_weight(p_model: float, p_props, w: float) -> float:
     return p_model if p_props is None or pd.isna(p_props) else (1 - w) * p_model + w * float(p_props)
 
 
+def logit_shift(p: float, shift: float) -> float:
+    """p moved by `shift` in log-odds."""
+    p = min(max(float(p), 1e-6), 1 - 1e-6)
+    return float(1 / (1 + np.exp(-(np.log(p / (1 - p)) + shift))))
+
+
 def _ints(values, mask) -> pd.Series:
     return pd.array([int(v) if m and pd.notna(v) else pd.NA for v, m in zip(values, mask)], dtype="Int64")
 
 
 def add_derived(pred: pd.DataFrame) -> pd.DataFrame:
-    """q8_w30, q8_w70, ina_b12, ina_b16 from p_model / mkt_props / p_lebot. Idempotent."""
+    """q8_w30, q8_w70, q5_shift, ina_b12, ina_b16 from p_model / mkt_props / p_lebot. Idempotent."""
     out = pred.copy()
     q = out["question"].str.upper()
     pm = pd.to_numeric(out["p_model"], errors="coerce")
@@ -73,6 +89,8 @@ def add_derived(pred: pd.DataFrame) -> pd.DataFrame:
     for name, w in (("q8_w30", 0.3), ("q8_w70", 0.7)):
         vals = [interim.to_submission(props_weight(m, p, w)) if pd.notna(m) else np.nan for m, p in zip(pm, props)]
         out[name] = _ints(vals, is_q8)
+    out["q5_shift"] = _ints([interim.to_submission(logit_shift(p, Q5_SHIFT)) if pd.notna(p) else np.nan for p in lebot],
+                            (q == "Q5").to_numpy())
     for name, f in (("ina_b12", 1.2), ("ina_b16", 1.6)):
         vals = [int(v2.to_bold_int(p, f)) if pd.notna(p) else np.nan for p in lebot]
         out[name] = _ints(vals, is_bold)

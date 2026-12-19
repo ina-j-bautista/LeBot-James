@@ -25,10 +25,18 @@ def test_derived_shadows_only_on_their_questions_and_submissions_unchanged():
     assert base.loc["Q8", "probability"] == 50 and base.loc["Q1", "ina"] == 77    # live entries untouched
 
 
+def test_q5_shift_logged_but_not_submitted():
+    rows = _rows().iloc[:2].assign(question=["Q5", "Q1"], probability=[45, 45], p_model=[0.45, 0.45], mkt_props=None)
+    out = pv.add_entries(rows).set_index("question")
+    assert out.loc["Q5", "q5_shift"] == 57                  # logit(.45) + .5 -> 57.4
+    assert pd.isna(out.loc["Q1", "q5_shift"])
+    assert out.loc["Q5", "probability"] == 45 and out.loc["Q5", "ina"] == 45
+
+
 def test_derived_shadows_idempotent():
     once = pv.add_entries(_rows())
     twice = pv.add_entries(once)
-    for c in ("q8_w30", "q8_w70", "ina_b12", "ina_b16"):
+    for c in ("q8_w30", "q8_w70", "q5_shift", "ina_b12", "ina_b16"):
         assert once[c].equals(twice[c])
 
 
@@ -66,3 +74,22 @@ def test_q9_hybrid_value_uses_sim_for_unlined_players():
     assert np.isclose(hp, 1 - 0.8 * 0.9)                    # 0.28
     assert val == 44                                         # mean(0.60, 0.28)
     assert shadow.q9_hybrid_value(0.60, threes.iloc[0:0], sim) == (None, None)
+
+
+def test_q10_game_is_the_simulated_loser_share():
+    from forecaster.models.simulator import outcomes
+    g = {"pts_h": np.array([110, 90, 110]), "pts_a": np.array([100, 100, 100]), "both_lead_q4": np.zeros(3, bool),
+         **{k: np.zeros(3) for k in ("tov_h", "tov_a", "pf_h", "pf_a", "q1_h", "q1_a")}}
+    box = lambda pts: {"pts": np.array(pts)[:, None], "starter": np.ones((3, 1), bool),
+                       **{k: np.zeros((3, 1), int) for k in ("fg3m", "reb", "ast", "stl", "blk")}}
+    q10 = outcomes(g, box([40, 25, 10]), box([24, 40, 25]))["q10"]
+    assert q10.tolist() == [False, True, True]              # the winner's 40 never counts; 25 does
+
+
+def test_q10_game_logged_not_submitted():
+    rows = _rows().assign(q10_game=[None, None, None, 63])
+    out = pv.add_entries(rows).set_index("question")
+    assert out.loc["Q10", "probability"] == 51 and out.loc["Q10", "ina"] == 51 and out.loc["Q10", "q10_game"] == 63
+    md = "\n".join(pv.q10_shadow_lines(pv.add_entries(rows)))
+    assert "NOT submitted" in md and "63" in md
+    assert pv.q10_shadow_lines(_rows()) == []

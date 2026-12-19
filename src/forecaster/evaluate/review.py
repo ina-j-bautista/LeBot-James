@@ -18,7 +18,7 @@ Columns scored:
                       it is scored as generated; recomputed by add_entries where the snapshot predates the
                       column (2026-12-08); missing for pre-v2 snapshots (2026-12-07)
   lebot_now, ina_now  the CURRENT method recomputed from the logged inputs (add_entries): promotion baseline
-  shadows             models/shadow.SHADOWS. q8_w*, ina_b* from p_model / mkt_props / p_lebot, q10_roll60
+  shadows             models/shadow.SHADOWS. q8_w*, q5_shift, ina_b* from p_model / mkt_props / p_lebot, q10_roll60
                       from labels before the slate, q9_hybrid from the logged threes props plus a re-run of
                       the simulator with the injury report as of the source run (cached in
                       reports/shadow_backfill/q9_hybrid_<date>.csv by `review --backfill`)
@@ -27,6 +27,7 @@ Columns scored:
 Promotion rule (user, 2026-12-13): flag a shadow "promote" only if, for that question,
   1. it beats the current method on >= 100 live forecasts (paired, mean difference > 0),
   2. the 90% interval of the paired difference excludes 0, or its backtest agrees (Shadow.backtest_agrees),
+     (shadows with needs_backtest, i.e. q10_game, must win the backtest: user, 2026-12-19),
   3. nothing else for that question changed in the 7 days up to the review date (models/method_changes.csv).
 At most one promotion per question: the best qualifying shadow.
 """
@@ -113,7 +114,7 @@ def frame_from_source(src: dict) -> pd.DataFrame:
     if not src["v2"]:                               # pre-v2 snapshot: only base_rate (for q10_roll60)
         return raw[["game", "question", "base_rate"]].assign(ina_source="not generated (pre-v2 snapshot)")
     logged_ina = pd.to_numeric(raw["ina"], errors="coerce") if "ina" in raw else pd.Series(np.nan, index=raw.index)
-    p = add_entries(raw)                            # q9_hybrid / q10_roll60 kept as logged
+    p = add_entries(raw)                            # q9_hybrid / q10_roll60 / q10_game kept as logged
     p["Ina"] = logged_ina.fillna(p["ina"]).to_numpy()
     p["ina_source"] = np.where(logged_ina.notna(), "logged", "recomputed (ina not logged)")
     return p.rename(columns={"probability": "lebot_now", "ina": "ina_now"})
@@ -321,6 +322,8 @@ def why_missing(col: str, meta, d) -> str:
         return "no snapshot"
     if not meta["v2"]:
         return "pre-v2 snapshot (no p_model / mkt_props / ina)"
+    if col == "q10_game":
+        return "not logged yet (starts 2026-12-19)"
     if col == "q9_hybrid":
         return "no threes props logged"
     if col.startswith("q8_w"):
@@ -384,10 +387,10 @@ def promotion_table(m: pd.DataFrame, changes: pd.DataFrame, review_date) -> pd.D
             d = points(g[s.name], g["y"], g["crowd_brier"]) - points(g[base], g["y"], g["crowd_brier"])
             mean, lo, hi = interval(d)
             rows.append({"shadow": s.name, "Q": q, "vs": base, "n": len(g), "diff pts/forecast": mean,
-                         "90% lo": lo, "90% hi": hi, "backtest agrees": s.backtest_agrees,
+                         "90% lo": lo, "90% hi": hi, "backtest agrees": s.backtest_agrees, "needs backtest": s.needs_backtest,
                          "changed this week": changed_this_week(changes, q, review_date)})
     t = pd.DataFrame(rows, columns=["shadow", "Q", "vs", "n", "diff pts/forecast", "90% lo", "90% hi",
-                                    "backtest agrees", "changed this week"])
+                                    "backtest agrees", "needs backtest", "changed this week"])
     t["verdict"] = [verdict(r) for r in t.to_dict("records")]
     for q, g in t[t["verdict"] == "promote"].groupby("Q"):        # at most one promotion per question
         best = g["diff pts/forecast"].idxmax()
@@ -400,6 +403,8 @@ def verdict(r: dict) -> str:
         return f"keep logging (n < {MIN_LIVE})"
     if not r["diff pts/forecast"] > 0:
         return "no: does not beat the current method"
+    if r["needs backtest"] and not r["backtest agrees"]:
+        return "no: did not win its backtest"
     if not (r["90% lo"] > 0 or r["backtest agrees"]):
         return "no: interval includes 0 and no backtest"
     if r["changed this week"]:
@@ -456,7 +461,7 @@ def render(m, scores, promo, vs_entry, avail, review_date, n_results: int) -> st
              md_table(q8_detail(m), fmt="{:.1f}", index=False), "",
              "## Promotion", "",
              f"Rule: promote only if it beats the current method on >= {MIN_LIVE} live forecasts for that question, its "
-             "interval excludes 0 or its backtest agrees, and nothing else for that question changed in the last "
+             "interval excludes 0 or its backtest agrees (q10_game must win its backtest), and nothing else for that question changed in the last "
              f"{CHANGE_WINDOW_DAYS} days (models/method_changes.csv). At most one change per question.", ""]
     promote = promo[promo["verdict"] == "promote"]
     lines += [("**Promote:** " + ", ".join(f"{r.shadow} on {r.Q}" for r in promote.itertuples())) if len(promote)
