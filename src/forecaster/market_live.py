@@ -97,6 +97,8 @@ def snapshot(con, game_date: str, upcoming: pd.DataFrame, client: odds.OddsClien
             r["home_spread"] = home_spread(f, home)
             if r["p_home"] is None and r["home_spread"] is not None:
                 r.update(p_home=spread_to_p(r["home_spread"]), p_source="spread")
+            if r["p_home"] is not None:
+                r["p_pulled_at"] = ml_pulled_at     # when the line behind p_home was pulled (late-check sheet)
         out[g["game_id"]] = r
 
     ev_of = {}

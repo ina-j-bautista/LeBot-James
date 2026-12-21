@@ -36,6 +36,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from forecaster import latecheck
 from forecaster.config import ROOT
 from forecaster.evaluate.base_rates import md_table
 from forecaster.labels.questions import QUESTION_TEXT
@@ -266,7 +267,8 @@ def q10_shadow_lines(pred) -> list[str]:
             "scorer has 25+. Logged to be scored by `review`.", "", md_table(t, fmt="{:.0f}", index=False), ""]
 
 
-def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, show_bold: bool = False) -> str:
+def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, show_bold: bool = False,
+              late_sheet: pd.DataFrame | None = None) -> str:
     lines = [f"# Predictions for {game_date} (US date), model v2", "",
              f"Generated {dt.datetime.now():%Y-%m-%d %H:%M} local. Injury report: "
              f"{report_ts if report_ts else 'UNAVAILABLE (check injuries by hand)'} ET. Model v2 tuned "
@@ -282,6 +284,7 @@ def render_md(pred, game_date, report_ts, unsettled, hedge_keep, notes, meta, sh
     if show_bold:
         lines += ["## Bold on every question (1.4x, clipped 3-97; NOT an entry)", "",
                   md_table(_entry(pred, "bold"), fmt="{:.0f}"), ""]
+    lines += latecheck.render(late_sheet, list(pred["game"].drop_duplicates()))
     lines += q10_shadow_lines(pred)
     lines += ["## Re-run before tip?", ""]
     if unsettled is None:
@@ -365,7 +368,7 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
     if len(upcoming):
         build_labels(con)
         build_features_table(con)
-        injuries, flags, open_games = None, None, None
+        injuries, flags, open_games, report = None, None, None, None
         if use_injuries:
             try:
                 report_ts, report = latest_report()
@@ -383,6 +386,7 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
         new["no_push"] = True if open_games is None else new["game_id"].isin(open_games)
         new = add_entries(new, hedge_keep)
         unsettled = unsettled_players(flags) if use_injuries and report_ts else None
+        sheet = latecheck.build(con, game_date, upcoming, snap, report)
         detail = [d.assign(game=f"{g['away_tricode']} @ {g['home_tricode']}")
                   for _, g in upcoming.iterrows() if (d := snap.get(g["game_id"], {}).get("props_detail")) is not None]
         detail3 = [d.assign(game=f"{g['away_tricode']} @ {g['home_tricode']}")
@@ -423,8 +427,12 @@ def run(con, game_date: str, hedge_keep: float | None = None, use_injuries: bool
         notes.append(f"Q8 base rate the model uses: {100 * q8['base_used']:.1f}% (current-season, shrunk); "
                      f"actual 2026-27 Yes rate {100 * q8['cur_rate']:.1f}% over {q8['cur_n']} games; "
                      f"last season {100 * q8['prev_rate']:.1f}% ({q8['prev_n']}).")
+    sheet_path = out_dir / f"latecheck_{game_date}.csv"
+    sheet = latecheck.merge(_read_csv(sheet_path), sheet)
+    sheet.to_csv(sheet_path, index=False)
+    res["late_sheet"] = sheet
     md = out_dir / f"predictions_{game_date}.md"
-    md.write_text(render_md(pred, game_date, report_ts, res["unsettled"], hedge_keep, notes, meta, show_bold),
+    md.write_text(render_md(pred, game_date, report_ts, res["unsettled"], hedge_keep, notes, meta, show_bold, sheet),
                   encoding="utf-8")
     res["md"] = md
     if late:
